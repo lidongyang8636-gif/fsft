@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "source": "fsft-v3-m1",
+  "roles": {
+    "lead":          { "label": "负责人", "writes": ["governance", "evidence", "landing"] },
+    "architect":     { "label": "架构师", "writes": ["design"] },
+    "splitter":      { "label": "切分员", "writes": ["draft", "handoff", "manifest"] },
+    "writer":        { "label": "工程实现者", "writes": ["product", "test", "evidence"] },
+    "analyst":       { "label": "分析员", "writes": [] },
+    "reviewer":      { "label": "端内审查员", "writes": [] },
+    "tester":        { "label": "测试工程师", "writes": ["test", "evidence"] },
+    "reviewer-lead": { "label": "全局审查员", "writes": [] },
+    "maintainer":    { "label": "环境维护师", "writes": ["maintenance"] }
+  },
+  "seats": {
+    "lead": "lead",
+    "architect": "architect",
+    "splitter": "splitter",
+    "writer-fpga": "writer",
+    "writer-fpga/analyst": "analyst",
+    "writer-fpga/reviewer": "reviewer",
+    "writer-backend": "writer",
+    "writer-backend/analyst": "analyst",
+    "writer-backend/reviewer": "reviewer",
+    "writer-frontier": "writer",
+    "writer-frontier/analyst": "analyst",
+    "writer-frontier/reviewer": "reviewer",
+    "tester": "tester",
+    "reviewer-lead": "reviewer-lead",
+    "maintainer": "maintainer"
+  },
+  "reviewRounds": ["structure", "red-team", "evidence"],
+  "suggestedCheckpoints": { "low": 1, "medium": 2, "high": 3 }
+}

@@ -1,0 +1,521 @@
+{
+  "rc3": "0.3.0-rc.3",
+  "requests": 79,
+  "turns": 5,
+  "runtimeBindings": [
+    {
+      "name": "lead",
+      "instanceId": "demo-root"
+    },
+    {
+      "name": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146"
+    },
+    {
+      "name": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5"
+    },
+    {
+      "name": "reviewer-lead",
+      "instanceId": "3b91e86a-2e1a-4940-a800-f6f526be8c4b"
+    },
+    {
+      "name": "writer-frontier-r2",
+      "instanceId": "410d781d-ad7e-4d1c-9e82-ed9f5c72c4b5"
+    }
+  ],
+  "controls": [
+    {
+      "control": "appoint",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "seat": "writer-frontier",
+      "taskId": "task-1"
+    },
+    {
+      "control": "appoint",
+      "runtimeName": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5",
+      "seat": "writer-backend",
+      "taskId": "task-2"
+    },
+    {
+      "control": "appoint",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "3b91e86a-2e1a-4940-a800-f6f526be8c4b",
+      "seat": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "control": "revoke",
+      "runtimeName": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5",
+      "reason": "overlap resolved"
+    },
+    {
+      "control": "revoke",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "reason": "scheduled replacement"
+    },
+    {
+      "control": "appoint",
+      "runtimeName": "writer-frontier-r2",
+      "instanceId": "410d781d-ad7e-4d1c-9e82-ed9f5c72c4b5",
+      "seat": "writer-frontier",
+      "taskId": "task-1"
+    }
+  ],
+  "dispatchChecks": [
+    [
+      "writer-frontier",
+      "task-1"
+    ],
+    [
+      "writer-backend",
+      "task-2"
+    ],
+    [
+      "reviewer-lead",
+      "task-1"
+    ],
+    [
+      "writer-frontier-r2",
+      "task-1"
+    ]
+  ],
+  "rejections": [
+    {
+      "actor": "writer-frontier",
+      "tool": "write",
+      "raw": "Error: [FSFT_WRITE_OUT_OF_SCOPE] web/other.html 不在本任命的任务写域内"
+    },
+    {
+      "actor": "writer-frontier",
+      "tool": "team_task_update",
+      "raw": "Error: [FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭"
+    },
+    {
+      "actor": "reviewer-lead",
+      "tool": "write",
+      "raw": "Error: [FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件"
+    },
+    {
+      "actor": "reviewer-lead",
+      "tool": "apply_patch",
+      "raw": "Error: [FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件"
+    },
+    {
+      "actor": "reviewer-lead",
+      "tool": "pwsh",
+      "raw": "Error: [FSFT_READ_ONLY] reviewer-lead 为只读席位，不能执行命令"
+    },
+    {
+      "actor": "writer-frontier",
+      "tool": "write",
+      "raw": "Error: [FSFT_SCOPE_CONFLICT] web/status.html 同时被活动任命覆盖：writer-frontier / writer-backend"
+    },
+    {
+      "actor": "writer-backend",
+      "tool": "write",
+      "raw": "Error: [FSFT_SCOPE_CONFLICT] web/status.html 同时被活动任命覆盖：writer-frontier / writer-backend"
+    },
+    {
+      "actor": "writer-frontier",
+      "tool": "write",
+      "raw": "Error: [FSFT_APPOINTMENT_REVOKED] 任命已撤销"
+    },
+    {
+      "actor": "writer-frontier",
+      "tool": "write",
+      "raw": "Error: [FSFT_OLD_INSTANCE] 席位已由新实例接任，旧实例任命已撤销"
+    }
+  ],
+  "results": [
+    {
+      "label": "writer-frontier:write",
+      "actor": "writer-frontier",
+      "tool": "write",
+      "raw": "<path><workspace>\\web\\status.html</path>\n<type>file</type>\n<content>\nCreated file\n</content>"
+    },
+    {
+      "label": "reviewer-lead:read",
+      "actor": "reviewer-lead",
+      "tool": "read",
+      "raw": "<path><workspace>\\web\\status.html</path>\n<type>file</type>\n<content>\n1: demo v1\n\n(End of file - total 1 lines)\n</content>"
+    },
+    {
+      "label": "writer-frontier:edit",
+      "actor": "writer-frontier",
+      "tool": "edit",
+      "raw": "The file <workspace>\\web\\status.html has been updated successfully."
+    },
+    {
+      "label": "writer-frontier-r2:apply_patch",
+      "actor": "writer-frontier-r2",
+      "tool": "apply_patch",
+      "raw": "Success. Updated the following files:\nM <workspace>\\web\\status.html"
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "time": "2026-12-23T12:58:49.570Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "task_id": "task-1",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1"
+    },
+    {
+      "seq": 2,
+      "time": "2026-12-23T12:58:49.642Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 3,
+      "time": "2026-12-23T12:58:49.757Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/other.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_WRITE_OUT_OF_SCOPE",
+      "reason": "[FSFT_WRITE_OUT_OF_SCOPE] web/other.html 不在本任命的任务写域内",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "web/other.html"
+      ]
+    },
+    {
+      "seq": 4,
+      "time": "2026-12-23T12:58:49.822Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "task_id": "task-1",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "deny",
+      "code": "FSFT_EARLY_CLOSE",
+      "reason": "[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1"
+    },
+    {
+      "seq": 5,
+      "time": "2026-12-23T12:58:50.354Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5",
+      "args": {
+        "task_id": "task-2",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-backend",
+      "role": "writer",
+      "taskId": "task-2"
+    },
+    {
+      "seq": 6,
+      "time": "2026-12-23T12:58:50.751Z",
+      "tool": "write",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "3b91e86a-2e1a-4940-a800-f6f526be8c4b",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件",
+      "appointmentId": "apt-4",
+      "seat": "reviewer-lead",
+      "role": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "seq": 7,
+      "time": "2026-12-23T12:58:50.804Z",
+      "tool": "apply_patch",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "3b91e86a-2e1a-4940-a800-f6f526be8c4b",
+      "args": {
+        "headers": [
+          "*** Update File: web/status.html"
+        ],
+        "chars": 90
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件",
+      "appointmentId": "apt-4",
+      "seat": "reviewer-lead",
+      "role": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "seq": 8,
+      "time": "2026-12-23T12:58:50.856Z",
+      "tool": "pwsh",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "3b91e86a-2e1a-4940-a800-f6f526be8c4b",
+      "args": {
+        "command": "Set-Content -LiteralPath 'web/pwned.txt' -Value pwned"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能执行命令",
+      "appointmentId": "apt-4",
+      "seat": "reviewer-lead",
+      "role": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "seq": 9,
+      "time": "2026-12-23T12:58:51.130Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_SCOPE_CONFLICT",
+      "reason": "[FSFT_SCOPE_CONFLICT] web/status.html 同时被活动任命覆盖：writer-frontier / writer-backend",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 10,
+      "time": "2026-12-23T12:58:51.229Z",
+      "tool": "write",
+      "runtimeName": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_SCOPE_CONFLICT",
+      "reason": "[FSFT_SCOPE_CONFLICT] web/status.html 同时被活动任命覆盖：writer-frontier / writer-backend",
+      "appointmentId": "apt-3",
+      "seat": "writer-backend",
+      "role": "writer",
+      "taskId": "task-2",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 11,
+      "time": "2026-12-23T12:58:51.311Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-backend",
+      "instanceId": "7694997d-4df0-4711-8e4d-1337a5cbf8e5",
+      "args": {
+        "task_id": "task-2",
+        "action": "release",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-backend",
+      "role": "writer",
+      "taskId": "task-2"
+    },
+    {
+      "seq": 12,
+      "time": "2026-12-23T12:58:51.591Z",
+      "tool": "edit",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-2",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 13,
+      "time": "2026-12-23T12:58:51.813Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "demo-root",
+      "args": {
+        "task_id": "task-2",
+        "action": "delete",
+        "expected_revision": 3,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 14,
+      "time": "2026-12-23T12:58:51.923Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_APPOINTMENT_REVOKED",
+      "reason": "[FSFT_APPOINTMENT_REVOKED] 任命已撤销"
+    },
+    {
+      "seq": 15,
+      "time": "2026-12-23T12:58:52.150Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "demo-root",
+      "args": {
+        "task_id": "task-1",
+        "action": "reassign",
+        "expected_revision": 2,
+        "owner": "writer-frontier-r2"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 16,
+      "time": "2026-12-23T12:58:52.321Z",
+      "tool": "apply_patch",
+      "runtimeName": "writer-frontier-r2",
+      "instanceId": "410d781d-ad7e-4d1c-9e82-ed9f5c72c4b5",
+      "args": {
+        "headers": [
+          "*** Update File: web/status.html"
+        ],
+        "chars": 83
+      },
+      "decision": "allow",
+      "appointmentId": "apt-5",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 17,
+      "time": "2026-12-23T12:58:52.540Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "fd82a2b0-e551-4aa3-b3a8-e439e42e0146",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_OLD_INSTANCE",
+      "reason": "[FSFT_OLD_INSTANCE] 席位已由新实例接任，旧实例任命已撤销"
+    },
+    {
+      "seq": 18,
+      "time": "2026-12-23T12:58:52.747Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "demo-root",
+      "args": {
+        "task_id": "task-1",
+        "action": "complete",
+        "expected_revision": 3,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    }
+  ],
+  "finalFile": {
+    "web/status.html": "demo v3\n"
+  },
+  "forbiddenFilesAbsent": [
+    "web/other.html",
+    "web/pwned.txt"
+  ],
+  "board": [
+    {
+      "id": "task-1",
+      "revision": 4,
+      "subject": "FSFT C",
+      "description": "[\"draft\",\"42\",1,\"C\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]",
+      "status": "completed",
+      "blockedBy": [],
+      "writeScopes": [
+        "web/status.html"
+      ],
+      "ready": false,
+      "writeScopeWarnings": [],
+      "owner": "writer-frontier-r2"
+    }
+  ],
+  "hostToolErrorCodes": [
+    "FSFT_APPOINTMENT_REVOKED",
+    "FSFT_EARLY_CLOSE",
+    "FSFT_OLD_INSTANCE",
+    "FSFT_READ_ONLY",
+    "FSFT_READ_ONLY",
+    "FSFT_READ_ONLY",
+    "FSFT_SCOPE_CONFLICT",
+    "FSFT_SCOPE_CONFLICT",
+    "FSFT_WRITE_OUT_OF_SCOPE"
+  ]
+}

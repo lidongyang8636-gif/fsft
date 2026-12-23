@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "teamRoot": "demo-root",
+  "batchId": "batch-status",
+  "contract": {
+    "file": "docs/M1-具名角色与席位契约.md",
+    "sha256": "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+  },
+  "bindings": { "demo-splitter": "splitter" },
+  "tasks": [
+    {
+      "id": "split",
+      "assignee": "demo-splitter",
+      "round": 1,
+      "section": "§5.1",
+      "goal": "拆分设备、服务、客户端和联合复测任务",
+      "budgetSteps": 12,
+      "stop": "缺少契约条款时按 T5 暂停，预算耗尽按 T6 交回",
+      "dependsOn": [],
+      "directory": "slices/split-status",
+      "writes": {
+        "draft": ["drafts/1/A.md", "drafts/1/B.md", "drafts/1/C.md", "drafts/1/D.md"],
+        "handoff": ["HANDOFF.1.md"],
+        "manifest": ["frozen.1.json"]
+      },
+      "acceptance": ["四项均有承接者和验收方法", "依赖无环", "每个共享文件都有唯一写入者"],
+      "evidence": "slices/split-status/HANDOFF.1.md §4、§7"
+    }
+  ]
+}

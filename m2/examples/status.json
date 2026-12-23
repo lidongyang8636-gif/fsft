@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "teamRoot": "demo-root",
+  "batchId": "batch-status",
+  "contract": {
+    "file": "docs/M1-具名角色与席位契约.md",
+    "sha256": "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+  },
+  "bindings": {
+    "device": "writer-fpga",
+    "server": "writer-backend",
+    "app": "writer-frontier",
+    "samples": "tester",
+    "verification": "tester",
+    "device-check": "writer-fpga/reviewer",
+    "server-check": "writer-backend/reviewer",
+    "app-check": "writer-frontier/reviewer",
+    "integration-check": "reviewer-lead"
+  },
+  "reviewRounds": ["structure", "red-team", "evidence"],
+  "tasks": [
+    {
+      "id": "A", "assignee": "device", "splitTaskId": "42", "splitRound": 1, "round": 1,
+      "section": "§5.2 A", "goal": "输出新旧设备状态编码对照",
+      "dependsOn": [], "budgetSteps": 12, "stop": "编码与已冻结协议冲突时暂停",
+      "writes": { "product": ["device/status.c"] },
+      "acceptance": ["旧编码不变，新状态编码唯一"], "evidence": "tests/device/status.log"
+    },
+    {
+      "id": "C", "assignee": "app", "splitTaskId": "42", "splitRound": 1, "round": 1,
+      "section": "§5.2 C", "goal": "未知状态显示警告",
+      "dependsOn": [], "budgetSteps": 10, "stop": "未知值行为存在歧义时暂停",
+      "writes": { "product": ["web/status.html"] },
+      "acceptance": ["未知值出现警告且不显示正常"], "evidence": "tests/web/status.png"
+    },
+    {
+      "id": "S", "assignee": "samples", "splitTaskId": "42", "splitRound": 2, "round": 1,
+      "testScope": "integration",
+      "section": "§5.3 第三项", "goal": "发布唯一基准样本",
+      "dependsOn": [], "budgetSteps": 6, "stop": "预期值缺少契约依据时暂停",
+      "writes": { "test": ["tests/status.json"] },
+      "acceptance": ["已签核样本覆盖新、旧和未知三种输入"], "evidence": "tests/status.json"
+    },
+    {
+      "id": "B", "assignee": "server", "splitTaskId": "42", "splitRound": 2, "round": 1,
+      "section": "§5.2 B", "goal": "兼容旧设备并传递未知状态",
+      "dependsOn": ["S"], "budgetSteps": 12, "stop": "样本未获签核时暂停",
+      "writes": { "product": ["server/Status.java"] },
+      "acceptance": ["三组响应与 S 的冻结样本一致"], "evidence": "tests/server/status.log"
+    },
+    {
+      "id": "D", "assignee": "verification", "splitTaskId": "42", "splitRound": 2, "round": 1,
+      "testScope": "integration",
+      "section": "§5.2 D", "goal": "基于同版样本联合复测",
+      "dependsOn": ["A", "B", "C"], "budgetSteps": 16, "stop": "签核版本与当前快照不一致时暂停",
+      "writes": { "test": ["tests/replay.mjs"], "evidence": ["tests/result.json"] },
+      "acceptance": ["三个输入均通过端到端核对"], "evidence": "tests/result.json"
+    }
+  ],
+  "checkpoints": [
+    { "tasks": ["A", "B", "C"], "when": "实现前", "evidence": "docs/status.md §2–4", "signer": "integration-check", "pass": "值域、映射和警告约定一致" },
+    { "tasks": ["A"], "when": "设备冻结", "evidence": "tests/device/status.log", "signer": "device-check", "pass": "编码对照通过" },
+    { "tasks": ["C"], "when": "页面冻结", "evidence": "tests/web/status.png", "signer": "app-check", "pass": "未知值显示警告" },
+    { "tasks": ["S"], "when": "样本发布前", "evidence": "tests/status.json", "signer": "integration-check", "pass": "样本与预期逐条核对" },
+    { "tasks": ["B"], "when": "后端冻结", "evidence": "tests/server/status.log", "signer": "server-check", "pass": "新旧输入兼容" },
+    { "tasks": ["D"], "when": "联合验证前", "evidence": "tests/replay.mjs", "signer": "integration-check", "pass": "A、B、C、S 快照与断言均已核对" }
+  ]
+}
