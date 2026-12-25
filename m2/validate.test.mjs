@@ -9,7 +9,7 @@ import split from './examples/split.json' with { type: 'json' };
 import status from './examples/status.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const run = plan => validate(plan, root);
+const run = (plan, approved) => validate(plan, root, approved);
 
 test('注册表逐席位对应 M1 组织树，三个 writer 各有独立只读子席位', () => {
   const document = readFileSync(new URL('../' + split.contract.file, import.meta.url), 'utf8');
@@ -51,6 +51,17 @@ test('全栈任务乱序输入仍满足 S → B 与 A、B、C → D，保留各�
   assert.equal(ids.at(-1), 'D');
   assert.deepEqual(result.tasks.at(-1).key, ['draft', '42', 2, 'D', plan.contract.sha256]);
   assert.deepEqual(result.warnings, []);
+});
+
+test('分批批准时后一批草案可引用早先批次已批准的前置任务', () => {
+  const plan = structuredClone(status);
+  const keep = ['S', 'B', 'D'];
+  plan.tasks = plan.tasks.filter(task => keep.includes(task.id));
+  plan.checkpoints = plan.checkpoints.filter(point => point.tasks.every(id => keep.includes(id)));
+  plan.difficulty = 'low';
+  assert.throws(() => run(plan), /缺少前置任务 A/);
+  assert.deepEqual(run(plan, ['A', 'B', 'C']).tasks.map(task => task.id), ['S', 'B', 'D']);
+  assert.throws(() => run(plan, ['A', 'B']), /缺少前置任务 C/);
 });
 
 test('单端难度建议仅提示，检查点仍须覆盖执行单', () => {

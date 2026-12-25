@@ -206,6 +206,19 @@ function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, inst
     if (isObject(args) && args.action === 'complete' && seatRole !== 'lead') {
       return deny('FSFT_EARLY_CLOSE', '任务只能由 Lead 验收后关闭', base);
     }
+    if (isObject(args) && args.action === 'reopen' && seatRole !== 'lead') {
+      return deny('FSFT_REOPEN_FORBIDDEN', '任务只能由 Lead 暂停后重开', base);
+    }
+    if (bound && args?.action === 'reopen') {
+      const task = getTask(tasks, args.task_id);
+      const row = policy.dispatches.find(item => item.taskId === args.task_id);
+      // 验收记录绑定在关单前的 in_progress 版本；Lead 关单会令 revision 再加 1。
+      if (!sameDispatch(row, task) || !row.acceptance
+        || row.acceptance.revision + 1 !== task.revision || args.expected_revision !== task.revision
+        || task.status !== 'completed') {
+        return deny('FSFT_REOPEN_INVALID', '重开须针对已验收并关闭的当前版本', base);
+      }
+    }
     if (bound && args?.action === 'complete') {
       const task = getTask(tasks, args.task_id);
       const row = policy.dispatches.find(item => item.taskId === args.task_id);

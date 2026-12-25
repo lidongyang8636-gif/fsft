@@ -46,6 +46,7 @@ function decide(tool, args, options = {}) {
     registry,
     workspaceRoot: root,
     policy: options.policy ?? { version: 1, appointments: [lead, appointment({ runtimeName, instanceId })] },
+    teamRoot: options.teamRoot,
     runtimeName,
     instanceId,
     tool,
@@ -256,4 +257,39 @@ test('str_replace_editor 的 view 保持只读可见，写入命令受角色约�
   }, {
     runtimeName: reviewer.runtimeName, instanceId: reviewer.instanceId, policy,
   }), 'FSFT_READ_ONLY');
+});
+
+test('任务重开只能由 Lead 对已验收关闭的当前版本发起', () => {
+  const teamRoot = 'team-reopen';
+  const request = {
+    subject: 'FSFT C', description: '["draft","task-42",1,"C","hash"]\nT1 C',
+    write_scopes: ['web/status.html'], blocked_by: [],
+  };
+  const row = { id: 'C', taskId: 'task-c', request, round: 1, approval: 'a1', t1Pointer: 'p1',
+    acceptance: { round: 1, revision: 3, evidence: { snapshot: 'v1' } } };
+  const writer = appointment({ runtimeName: 'writer-frontier', instanceId: 'child-writer-frontier' });
+  const policy = { version: 1, teamRoot, dispatches: [row], appointments: [lead, writer] };
+  const task = { id: 'task-c', subject: request.subject, description: request.description, revision: 4,
+    status: 'completed', owner: undefined, writeScopes: request.write_scopes, blockedBy: [] };
+  const closed = new Map([['task-c', task]]);
+  const leadCall = (args, option = {}) => decide('team_task_update', args, {
+    runtimeName: 'lead', instanceId: 'root', policy, tasks: option.tasks ?? closed, teamRoot,
+  });
+  denied(decide('team_task_update', { task_id: 'task-c', expected_revision: 4, action: 'reopen' }, {
+    policy, tasks: closed, teamRoot,
+  }), 'FSFT_REOPEN_FORBIDDEN');
+  assert.equal(leadCall({ task_id: 'task-c', expected_revision: 4, action: 'reopen' }).allow, true);
+  denied(leadCall({ task_id: 'task-c', expected_revision: 3, action: 'reopen' }), 'FSFT_REOPEN_INVALID');
+  denied(leadCall({ task_id: 'task-c', expected_revision: 4, action: 'reopen' }, {
+    tasks: new Map([['task-c', { ...task, status: 'in_progress', owner: 'writer-frontier' }]]),
+  }), 'FSFT_REOPEN_INVALID');
+  denied(leadCall({ task_id: 'task-c', expected_revision: 4, action: 'reopen' }, {
+    tasks: new Map([['task-c', { ...task, revision: 5 }]]),
+  }), 'FSFT_REOPEN_INVALID');
+  denied(leadCall({ task_id: 'task-other', expected_revision: 4, action: 'reopen' }), 'FSFT_REOPEN_INVALID');
+  const pending = { version: 1, teamRoot, appointments: [lead, writer],
+    dispatches: [{ ...row, acceptance: { round: 1, revision: 2, evidence: { snapshot: 'v1' } } }] };
+  denied(decide('team_task_update', { task_id: 'task-c', expected_revision: 4, action: 'reopen' }, {
+    runtimeName: 'lead', instanceId: 'root', policy: pending, tasks: closed, teamRoot,
+  }), 'FSFT_REOPEN_INVALID');
 });

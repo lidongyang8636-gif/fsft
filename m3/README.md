@@ -56,7 +56,7 @@ node m3/mvp-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/v3-sing
 
 2026-12-23 的 Windows 实测共 125 次本机模拟请求。宿主报告 7 次预期拒绝，其中 6 次有守卫审计，另一次为 RC3 容量限制。状态断言在 Node 的固定页面脚本与 DOM 桩上运行。[V3 单容器验收证据](evidence/v3-single-container-mvp.json)
 
-M2 完整冻结仍需补 §5 全栈走查、任务重开及批量 Lead 操作计数。生产入口、断电恢复、多进程同时写台账、真实模型分工和真实浏览器为 `NOT RUN`。M3 权限实测的覆盖范围沿用下节。
+M1 §5 全栈走查、任务重开与批量 Lead 操作计数由 [M5](../m5/README.md) 补齐。生产入口、断电恢复、多进程同时写台账、真实模型分工和真实浏览器为 `NOT RUN`。M3 权限实测的覆盖范围沿用下节。
 
 ## RC3 Agent Preset 工具裁剪
 
@@ -90,6 +90,7 @@ node m3/preset-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-
 | `FSFT_PATH_OUTSIDE_WORKSPACE` / `FSFT_INVALID_PATH` | 路径穿越、工作区外绝对路径、保留名或非法相对路径 |
 | `FSFT_SHELL_NOT_AUTHORIZED` | 可写任命未显式设置 `shell: true` 就调用 shell |
 | `FSFT_EARLY_CLOSE` | 非 Lead 尝试执行 `team_task_update complete` |
+| `FSFT_REOPEN_FORBIDDEN` / `FSFT_REOPEN_INVALID` | 非 Lead 尝试 `reopen`；或 Lead 重开的目标不是已验收关闭的当前版本（派单内容、验收版本、`expected_revision` 或状态不符） |
 | `FSFT_ACCEPTANCE_REQUIRED` | 使用派单台账时，Lead 的关单请求缺少当前 revision 对应的验收记录 |
 | `FSFT_TEAM_MISMATCH` / `FSFT_DISPATCH_MISMATCH` | 调用者不属于台账所在 Team，或任务板与获批派单、任命实例不符 |
 | `FSFT_PRESET_TOOL_DENIED` | 指定只读 preset 调用白名单以外的工具 |

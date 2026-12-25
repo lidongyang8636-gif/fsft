@@ -112,11 +112,12 @@ function creationKey(plan, task, role) {
   return ['draft', task.splitTaskId, task.splitRound, task.id, hash];
 }
 
-function orderTasks(tasks) {
+// approved：本队台账里已获批的派单编号；分批批准时，后一批的前置可以指向早先批次的任务。
+function orderTasks(tasks, approved = new Set()) {
   const pending = new Map(tasks);
   const ordered = [];
   for (const task of tasks.values()) {
-    for (const id of task.dependsOn) check(tasks.has(id), task.id + ' 缺少前置任务 ' + id);
+    for (const id of task.dependsOn) check(tasks.has(id) || approved.has(id), task.id + ' 缺少前置任务 ' + id);
   }
   while (pending.size) {
     const before = pending.size;
@@ -177,7 +178,7 @@ function reviewPlan(plan, tasks, bindings) {
 const common = ['id', 'assignee', 'round', 'section', 'goal', 'budgetSteps', 'stop',
   'dependsOn', 'writes', 'acceptance', 'evidence'];
 
-export function validate(plan, root = process.cwd()) {
+export function validate(plan, root = process.cwd(), approved = []) {
   fields(plan, ['version', 'teamRoot', 'batchId', 'contract', 'bindings', 'tasks',
     'reviewRounds', 'checkpoints', 'difficulty'], '批次');
   check(plan.version === registry.version, '不支持的契约格式版本');
@@ -231,7 +232,7 @@ export function validate(plan, root = process.cwd()) {
       check(!files.has(parent), '同一路径同时用作文件和目录：' + parent);
     }
   }
-  const ordered = orderTasks(tasks);
+  const ordered = orderTasks(tasks, new Set(approved));
   const warnings = reviewPlan(plan, tasks, bindings);
   return { teamRoot: plan.teamRoot, batchId: plan.batchId, tasks: ordered, warnings };
 }

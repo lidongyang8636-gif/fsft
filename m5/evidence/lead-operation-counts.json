@@ -1,0 +1,42 @@
+{
+  "version": "m5-lead-counts",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "recordedAt": "2026-12-25T11:08:25.057Z",
+  "regularTasks": 20,
+  "definitions": {
+    "batchApprovals": "台账 approvals 条数：每次 Lead 批准（一个或多个 T1 的结构）记 1 次",
+    "extraRulings": "台账 rulings 条数：Lead 在批次批准之外单独作出的裁决记 1 次",
+    "t1Sends": "台账 approvals 里获批的 T1 条数（切分轮次与执行单各按 1 条计，返修新轮另计）"
+  },
+  "scenarios": {
+    "ruleAssigned": {
+      "counts": {
+        "batchApprovals": 2,
+        "extraRulings": 0,
+        "t1Sends": 22
+      },
+      "approvedInBatches": [
+        21
+      ],
+      "tasksCreated": 21,
+      "splitTaskId": "task-split",
+      "created": 21
+    },
+    "rulingRequired": {
+      "counts": {
+        "batchApprovals": 3,
+        "extraRulings": 1,
+        "t1Sends": 23
+      },
+      "approvedInBatches": [
+        1,
+        1,
+        21
+      ],
+      "tasksCreated": 21,
+      "splitTaskId": "task-split",
+      "created": 21
+    }
+  }
+}

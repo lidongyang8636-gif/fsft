@@ -49,7 +49,7 @@ export async function localModel(reply, { maxRequests = 60 } = {}) {
 
 export async function runSdk({
   cli, root, model, sessionId, resume,
-  patch = join(root, 'team.json'), profile = 'sdk', prompt, onEvent,
+  patch = join(root, 'team.json'), profile = 'sdk', prompt, onEvent, timeout = 60000,
 }) {
   const cwd = join(root, 'workspace');
   const env = {
@@ -61,7 +61,7 @@ export async function runSdk({
     if (process.env[key]) env[key] = process.env[key];
   }
   const child = spawn(process.execPath, [cli, '--profile', profile, '--patch', patch],
-    { cwd, env, windowsHide: true, timeout: 60000 });
+    { cwd, env, windowsHide: true, timeout });
   const exit = once(child, 'close');
   let tail = '';
   child.stderr.setEncoding('utf8').on('data', chunk => { tail = (tail + chunk).slice(-1000); });

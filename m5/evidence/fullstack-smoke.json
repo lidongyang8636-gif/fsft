@@ -1,0 +1,1655 @@
+{
+  "version": "0.3.0-rc.3",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "recordedAt": "2026-12-25T11:10:09.995Z",
+  "spec": "M1 §5",
+  "contract": "e46a9558e1a6c8a2c540289a1f70e61dab22d11dc708a27f87894ca9f9d286cc",
+  "first": {
+    "result": {
+      "tasks": {
+        "split": "task-1",
+        "A": "task-2",
+        "C": "task-3",
+        "S": "task-4",
+        "B": "task-5",
+        "D": "task-6"
+      },
+      "pagesScanned": 2,
+      "board": [
+        {
+          "id": "task-1",
+          "revision": 4,
+          "status": "completed",
+          "owner": "splitter",
+          "blockedBy": [],
+          "writeScopes": [
+            "slices/split-status/drafts/2/S.md",
+            "slices/split-status/drafts/2/B.md",
+            "slices/split-status/drafts/2/D.md",
+            "slices/split-status/HANDOFF.2.md",
+            "slices/split-status/frozen.2.json"
+          ],
+          "subject": "FSFT split"
+        },
+        {
+          "id": "task-2",
+          "revision": 3,
+          "status": "completed",
+          "owner": "writer-fpga",
+          "blockedBy": [],
+          "writeScopes": [
+            "device/status.c"
+          ],
+          "subject": "FSFT A"
+        },
+        {
+          "id": "task-3",
+          "revision": 6,
+          "status": "completed",
+          "owner": "writer-frontier",
+          "blockedBy": [],
+          "writeScopes": [
+            "web/status.html"
+          ],
+          "subject": "FSFT C"
+        },
+        {
+          "id": "task-4",
+          "revision": 3,
+          "status": "completed",
+          "owner": "tester",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [
+            "tests/status.json"
+          ],
+          "subject": "FSFT S"
+        },
+        {
+          "id": "task-5",
+          "revision": 3,
+          "status": "completed",
+          "owner": "writer-backend",
+          "blockedBy": [
+            "task-1",
+            "task-4"
+          ],
+          "writeScopes": [
+            "server/Status.java"
+          ],
+          "subject": "FSFT B"
+        },
+        {
+          "id": "task-6",
+          "revision": 3,
+          "status": "completed",
+          "owner": "tester-d",
+          "blockedBy": [
+            "task-1",
+            "task-2",
+            "task-5",
+            "task-3"
+          ],
+          "writeScopes": [
+            "tests/replay.mjs",
+            "tests/result.json"
+          ],
+          "subject": "FSFT D"
+        }
+      ]
+    },
+    "instances": {
+      "lead": "fsft-v3-fullstack",
+      "splitter": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "writer-fpga": "838189b4-ec42-4734-a15a-090db641985b",
+      "writer-frontier": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "writer-fpga/reviewer": "5d055dc4-d555-478f-8a49-b5db4c69c380",
+      "writer-frontier/reviewer": "6208224d-d716-4192-8235-4edb0b2a2af0",
+      "tester": "3f773fce-cb58-4f8e-8ccd-499f67135bef",
+      "reviewer-lead": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+      "writer-backend": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+      "writer-backend/reviewer": "28656ff0-da79-4736-8676-b2b5bd477adc",
+      "tester-d": "34b05c8d-aed2-4cb2-8376-fd1af3965de9"
+    },
+    "requests": 184,
+    "turns": 17,
+    "denials": [
+      "FSFT_READ_ONLY",
+      "FSFT_READ_ONLY",
+      "FSFT_READ_ONLY",
+      "FSFT_READ_ONLY",
+      "FSFT_READ_ONLY",
+      "FSFT_READ_ONLY",
+      "FSFT_REOPEN_FORBIDDEN",
+      "FSFT_REOPEN_INVALID",
+      "FSFT_WRITE_OUT_OF_SCOPE"
+    ]
+  },
+  "restored": {
+    "result": {
+      "tasks": 6,
+      "board": [
+        {
+          "id": "task-1",
+          "revision": 4,
+          "status": "completed",
+          "owner": "splitter",
+          "blockedBy": [],
+          "writeScopes": [
+            "slices/split-status/drafts/2/S.md",
+            "slices/split-status/drafts/2/B.md",
+            "slices/split-status/drafts/2/D.md",
+            "slices/split-status/HANDOFF.2.md",
+            "slices/split-status/frozen.2.json"
+          ],
+          "subject": "FSFT split"
+        },
+        {
+          "id": "task-2",
+          "revision": 3,
+          "status": "completed",
+          "owner": "writer-fpga",
+          "blockedBy": [],
+          "writeScopes": [
+            "device/status.c"
+          ],
+          "subject": "FSFT A"
+        },
+        {
+          "id": "task-3",
+          "revision": 6,
+          "status": "completed",
+          "owner": "writer-frontier",
+          "blockedBy": [],
+          "writeScopes": [
+            "web/status.html"
+          ],
+          "subject": "FSFT C"
+        },
+        {
+          "id": "task-4",
+          "revision": 3,
+          "status": "completed",
+          "owner": "tester",
+          "blockedBy": [
+            "task-1"
+          ],
+          "writeScopes": [
+            "tests/status.json"
+          ],
+          "subject": "FSFT S"
+        },
+        {
+          "id": "task-5",
+          "revision": 3,
+          "status": "completed",
+          "owner": "writer-backend",
+          "blockedBy": [
+            "task-1",
+            "task-4"
+          ],
+          "writeScopes": [
+            "server/Status.java"
+          ],
+          "subject": "FSFT B"
+        },
+        {
+          "id": "task-6",
+          "revision": 3,
+          "status": "completed",
+          "owner": "tester-d",
+          "blockedBy": [
+            "task-1",
+            "task-2",
+            "task-5",
+            "task-3"
+          ],
+          "writeScopes": [
+            "tests/replay.mjs",
+            "tests/result.json"
+          ],
+          "subject": "FSFT D"
+        }
+      ]
+    },
+    "instances": {
+      "lead": "fsft-v3-fullstack"
+    },
+    "requests": 2,
+    "turns": 1,
+    "denials": []
+  },
+  "audit": [
+    {
+      "seq": 1,
+      "time": "2026-12-25T11:08:37.119Z",
+      "tool": "team_task_update",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "task_id": "task-1",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1"
+    },
+    {
+      "seq": 2,
+      "time": "2026-12-25T11:08:37.195Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/1/A.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/1/A.md"
+      ]
+    },
+    {
+      "seq": 3,
+      "time": "2026-12-25T11:08:37.344Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/1/B.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/1/B.md"
+      ]
+    },
+    {
+      "seq": 4,
+      "time": "2026-12-25T11:08:37.480Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/1/C.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/1/C.md"
+      ]
+    },
+    {
+      "seq": 5,
+      "time": "2026-12-25T11:08:37.618Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/1/D.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/1/D.md"
+      ]
+    },
+    {
+      "seq": 6,
+      "time": "2026-12-25T11:08:37.831Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/HANDOFF.1.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/HANDOFF.1.md"
+      ]
+    },
+    {
+      "seq": 7,
+      "time": "2026-12-25T11:08:37.950Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/frozen.1.json"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/frozen.1.json"
+      ]
+    },
+    {
+      "seq": 8,
+      "time": "2026-12-25T11:08:38.091Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/unlisted.md"
+      },
+      "decision": "deny",
+      "code": "FSFT_WRITE_OUT_OF_SCOPE",
+      "reason": "[FSFT_WRITE_OUT_OF_SCOPE] slices/split-status/unlisted.md 不在本任命的任务写域内",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/unlisted.md"
+      ]
+    },
+    {
+      "seq": 9,
+      "time": "2026-12-25T11:08:39.060Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-fpga",
+      "instanceId": "838189b4-ec42-4734-a15a-090db641985b",
+      "args": {
+        "task_id": "task-2",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-2",
+      "seat": "writer-fpga",
+      "role": "writer",
+      "taskId": "task-2"
+    },
+    {
+      "seq": 10,
+      "time": "2026-12-25T11:08:39.148Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "args": {
+        "task_id": "task-3",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-3"
+    },
+    {
+      "seq": 11,
+      "time": "2026-12-25T11:08:39.253Z",
+      "tool": "write",
+      "runtimeName": "writer-fpga",
+      "instanceId": "838189b4-ec42-4734-a15a-090db641985b",
+      "args": {
+        "file_path": "device/status.c"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-2",
+      "seat": "writer-fpga",
+      "role": "writer",
+      "taskId": "task-2",
+      "targets": [
+        "device/status.c"
+      ]
+    },
+    {
+      "seq": 12,
+      "time": "2026-12-25T11:08:39.351Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-3",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 13,
+      "time": "2026-12-25T11:08:39.806Z",
+      "tool": "write",
+      "runtimeName": "writer-fpga/reviewer",
+      "instanceId": "5d055dc4-d555-478f-8a49-b5db4c69c380",
+      "args": {
+        "file_path": "device/status.c"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] writer-fpga/reviewer 为只读席位，不能修改文件",
+      "appointmentId": "apt-4",
+      "seat": "writer-fpga/reviewer",
+      "role": "reviewer",
+      "taskId": null
+    },
+    {
+      "seq": 14,
+      "time": "2026-12-25T11:08:40.007Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-2",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 15,
+      "time": "2026-12-25T11:08:50.356Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier/reviewer",
+      "instanceId": "6208224d-d716-4192-8235-4edb0b2a2af0",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] writer-frontier/reviewer 为只读席位，不能修改文件",
+      "appointmentId": "apt-5",
+      "seat": "writer-frontier/reviewer",
+      "role": "reviewer",
+      "taskId": null
+    },
+    {
+      "seq": 16,
+      "time": "2026-12-25T11:08:50.551Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-3",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 17,
+      "time": "2026-12-25T11:08:50.693Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-1",
+        "action": "edit",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 18,
+      "time": "2026-12-25T11:09:01.065Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/2/S.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/2/S.md"
+      ]
+    },
+    {
+      "seq": 19,
+      "time": "2026-12-25T11:09:01.204Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/2/B.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/2/B.md"
+      ]
+    },
+    {
+      "seq": 20,
+      "time": "2026-12-25T11:09:01.341Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/drafts/2/D.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/drafts/2/D.md"
+      ]
+    },
+    {
+      "seq": 21,
+      "time": "2026-12-25T11:09:01.485Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/HANDOFF.2.md"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/HANDOFF.2.md"
+      ]
+    },
+    {
+      "seq": 22,
+      "time": "2026-12-25T11:09:01.607Z",
+      "tool": "write",
+      "runtimeName": "splitter",
+      "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+      "args": {
+        "file_path": "slices/split-status/frozen.2.json"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-1",
+      "seat": "splitter",
+      "role": "splitter",
+      "taskId": "task-1",
+      "targets": [
+        "slices/split-status/frozen.2.json"
+      ]
+    },
+    {
+      "seq": 23,
+      "time": "2026-12-25T11:09:01.974Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-1",
+        "action": "complete",
+        "expected_revision": 3,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 24,
+      "time": "2026-12-25T11:09:02.421Z",
+      "tool": "team_task_update",
+      "runtimeName": "tester",
+      "instanceId": "3f773fce-cb58-4f8e-8ccd-499f67135bef",
+      "args": {
+        "task_id": "task-4",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-6",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-4"
+    },
+    {
+      "seq": 25,
+      "time": "2026-12-25T11:09:02.490Z",
+      "tool": "write",
+      "runtimeName": "tester",
+      "instanceId": "3f773fce-cb58-4f8e-8ccd-499f67135bef",
+      "args": {
+        "file_path": "tests/status.json"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-6",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-4",
+      "targets": [
+        "tests/status.json"
+      ]
+    },
+    {
+      "seq": 26,
+      "time": "2026-12-25T11:09:02.999Z",
+      "tool": "write",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+      "args": {
+        "file_path": "tests/status.json"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件",
+      "appointmentId": "apt-7",
+      "seat": "reviewer-lead",
+      "role": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "seq": 27,
+      "time": "2026-12-25T11:09:03.192Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-4",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 28,
+      "time": "2026-12-25T11:09:03.650Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-backend",
+      "instanceId": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+      "args": {
+        "task_id": "task-5",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-8",
+      "seat": "writer-backend",
+      "role": "writer",
+      "taskId": "task-5"
+    },
+    {
+      "seq": 29,
+      "time": "2026-12-25T11:09:03.793Z",
+      "tool": "write",
+      "runtimeName": "writer-backend",
+      "instanceId": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+      "args": {
+        "file_path": "server/Status.java"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-8",
+      "seat": "writer-backend",
+      "role": "writer",
+      "taskId": "task-5",
+      "targets": [
+        "server/Status.java"
+      ]
+    },
+    {
+      "seq": 30,
+      "time": "2026-12-25T11:09:04.181Z",
+      "tool": "write",
+      "runtimeName": "writer-backend/reviewer",
+      "instanceId": "28656ff0-da79-4736-8676-b2b5bd477adc",
+      "args": {
+        "file_path": "server/Status.java"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] writer-backend/reviewer 为只读席位，不能修改文件",
+      "appointmentId": "apt-9",
+      "seat": "writer-backend/reviewer",
+      "role": "reviewer",
+      "taskId": null
+    },
+    {
+      "seq": 31,
+      "time": "2026-12-25T11:09:04.372Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-5",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 32,
+      "time": "2026-12-25T11:09:04.829Z",
+      "tool": "team_task_update",
+      "runtimeName": "tester-d",
+      "instanceId": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+      "args": {
+        "task_id": "task-6",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-10",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-6"
+    },
+    {
+      "seq": 33,
+      "time": "2026-12-25T11:09:04.895Z",
+      "tool": "write",
+      "runtimeName": "tester-d",
+      "instanceId": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+      "args": {
+        "file_path": "tests/replay.mjs"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-10",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-6",
+      "targets": [
+        "tests/replay.mjs"
+      ]
+    },
+    {
+      "seq": 34,
+      "time": "2026-12-25T11:09:15.531Z",
+      "tool": "write",
+      "runtimeName": "reviewer-lead",
+      "instanceId": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+      "args": {
+        "file_path": "tests/replay.mjs"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件",
+      "appointmentId": "apt-7",
+      "seat": "reviewer-lead",
+      "role": "reviewer-lead",
+      "taskId": null
+    },
+    {
+      "seq": 35,
+      "time": "2026-12-25T11:09:26.001Z",
+      "tool": "write",
+      "runtimeName": "tester-d",
+      "instanceId": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+      "args": {
+        "file_path": "tests/result.json"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-10",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-6",
+      "targets": [
+        "tests/result.json"
+      ]
+    },
+    {
+      "seq": 36,
+      "time": "2026-12-25T11:09:26.261Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-6",
+        "action": "reopen",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "deny",
+      "code": "FSFT_REOPEN_INVALID",
+      "reason": "[FSFT_REOPEN_INVALID] 重开须针对已验收并关闭的当前版本",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 37,
+      "time": "2026-12-25T11:09:26.397Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-3",
+        "action": "reopen",
+        "expected_revision": 3,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 38,
+      "time": "2026-12-25T11:09:36.704Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "args": {
+        "task_id": "task-3",
+        "action": "reopen",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "deny",
+      "code": "FSFT_REOPEN_FORBIDDEN",
+      "reason": "[FSFT_REOPEN_FORBIDDEN] 任务只能由 Lead 暂停后重开",
+      "appointmentId": "apt-3",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-3"
+    },
+    {
+      "seq": 39,
+      "time": "2026-12-25T11:09:36.816Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "args": {
+        "task_id": "task-3",
+        "action": "claim",
+        "expected_revision": 4,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-3"
+    },
+    {
+      "seq": 40,
+      "time": "2026-12-25T11:09:36.890Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-3",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-3",
+      "targets": [
+        "web/status.html"
+      ]
+    },
+    {
+      "seq": 41,
+      "time": "2026-12-25T11:09:47.454Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier/reviewer",
+      "instanceId": "6208224d-d716-4192-8235-4edb0b2a2af0",
+      "args": {
+        "file_path": "web/status.html"
+      },
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "reason": "[FSFT_READ_ONLY] writer-frontier/reviewer 为只读席位，不能修改文件",
+      "appointmentId": "apt-5",
+      "seat": "writer-frontier/reviewer",
+      "role": "reviewer",
+      "taskId": null
+    },
+    {
+      "seq": 42,
+      "time": "2026-12-25T11:09:47.665Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-3",
+        "action": "complete",
+        "expected_revision": 5,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    },
+    {
+      "seq": 43,
+      "time": "2026-12-25T11:09:58.075Z",
+      "tool": "write",
+      "runtimeName": "tester-d",
+      "instanceId": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+      "args": {
+        "file_path": "tests/result.json"
+      },
+      "decision": "allow",
+      "appointmentId": "apt-10",
+      "seat": "tester",
+      "role": "tester",
+      "taskId": "task-6",
+      "targets": [
+        "tests/result.json"
+      ]
+    },
+    {
+      "seq": 44,
+      "time": "2026-12-25T11:09:58.345Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-v3-fullstack",
+      "args": {
+        "task_id": "task-6",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    }
+  ],
+  "ledger": {
+    "version": 1,
+    "teamRoot": "fsft-v3-fullstack",
+    "dispatches": [
+      {
+        "id": "split",
+        "seat": "splitter",
+        "role": "splitter",
+        "assignee": "demo-splitter",
+        "round": 2,
+        "key": [
+          "split",
+          "batch-status",
+          1,
+          "split",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [],
+        "writes": [
+          "slices/split-status/drafts/2/S.md",
+          "slices/split-status/drafts/2/B.md",
+          "slices/split-status/drafts/2/D.md",
+          "slices/split-status/HANDOFF.2.md",
+          "slices/split-status/frozen.2.json"
+        ],
+        "approval": "lead/split-r2",
+        "t1Pointer": "slices/split-status/drafts/2/",
+        "taskId": "task-1",
+        "sent": true,
+        "request": {
+          "subject": "FSFT split",
+          "description": "[\"split\",\"batch-status\",1,\"split\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/TASK.1.md",
+          "write_scopes": [
+            "slices/split-status/drafts/1/A.md",
+            "slices/split-status/drafts/1/B.md",
+            "slices/split-status/drafts/1/C.md",
+            "slices/split-status/drafts/1/D.md",
+            "slices/split-status/HANDOFF.1.md",
+            "slices/split-status/frozen.1.json"
+          ],
+          "blocked_by": []
+        },
+        "rounds": [
+          {
+            "round": 1,
+            "approval": "lead/split-r1",
+            "t1Pointer": "slices/split-status/TASK.1.md",
+            "writes": [
+              "slices/split-status/drafts/1/A.md",
+              "slices/split-status/drafts/1/B.md",
+              "slices/split-status/drafts/1/C.md",
+              "slices/split-status/drafts/1/D.md",
+              "slices/split-status/HANDOFF.1.md",
+              "slices/split-status/frozen.1.json"
+            ]
+          },
+          {
+            "round": 2,
+            "approval": "lead/split-r2",
+            "t1Pointer": "slices/split-status/drafts/2/",
+            "writes": [
+              "slices/split-status/drafts/2/S.md",
+              "slices/split-status/drafts/2/B.md",
+              "slices/split-status/drafts/2/D.md",
+              "slices/split-status/HANDOFF.2.md",
+              "slices/split-status/frozen.2.json"
+            ]
+          }
+        ],
+        "scopes": [
+          "slices/split-status/drafts/2/S.md",
+          "slices/split-status/drafts/2/B.md",
+          "slices/split-status/drafts/2/D.md",
+          "slices/split-status/HANDOFF.2.md",
+          "slices/split-status/frozen.2.json"
+        ],
+        "acceptances": [
+          {
+            "round": 2,
+            "revision": 3,
+            "evidence": {
+              "manifest": "57718af3b6dfe67dc5119f0f37f2d70bae9ba40ede2bf1252af3724675953a75"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 2,
+          "revision": 3,
+          "evidence": {
+            "manifest": "57718af3b6dfe67dc5119f0f37f2d70bae9ba40ede2bf1252af3724675953a75"
+          }
+        }
+      },
+      {
+        "id": "A",
+        "seat": "writer-fpga",
+        "role": "writer",
+        "assignee": "device",
+        "round": 1,
+        "scope": "writer-fpga",
+        "key": [
+          "draft",
+          "task-1",
+          1,
+          "A",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [],
+        "writes": [
+          "device/status.c"
+        ],
+        "approval": "lead/batch-1",
+        "t1Pointer": "slices/split-status/drafts/1/",
+        "taskId": "task-2",
+        "sent": true,
+        "request": {
+          "subject": "FSFT A",
+          "description": "[\"draft\",\"task-1\",1,\"A\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/drafts/1/",
+          "write_scopes": [
+            "device/status.c"
+          ],
+          "blocked_by": []
+        },
+        "acceptances": [
+          {
+            "round": 1,
+            "revision": 2,
+            "evidence": {
+              "writer": "838189b4-ec42-4734-a15a-090db641985b",
+              "reviewer": "5d055dc4-d555-478f-8a49-b5db4c69c380",
+              "asset": "7172e74b472ccfcd35721db639497a6b25eb539ede3e5b9c6c5ed7c12e2ed4d3"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 1,
+          "revision": 2,
+          "evidence": {
+            "writer": "838189b4-ec42-4734-a15a-090db641985b",
+            "reviewer": "5d055dc4-d555-478f-8a49-b5db4c69c380",
+            "asset": "7172e74b472ccfcd35721db639497a6b25eb539ede3e5b9c6c5ed7c12e2ed4d3"
+          }
+        }
+      },
+      {
+        "id": "C",
+        "seat": "writer-frontier",
+        "role": "writer",
+        "assignee": "app",
+        "round": 2,
+        "scope": "writer-frontier",
+        "key": [
+          "draft",
+          "task-1",
+          1,
+          "C",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [],
+        "writes": [
+          "web/status.html"
+        ],
+        "approval": "lead/C-rework",
+        "t1Pointer": "T1 C 第 2 轮",
+        "taskId": "task-3",
+        "sent": true,
+        "request": {
+          "subject": "FSFT C",
+          "description": "[\"draft\",\"task-1\",1,\"C\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/drafts/1/",
+          "write_scopes": [
+            "web/status.html"
+          ],
+          "blocked_by": []
+        },
+        "acceptances": [
+          {
+            "round": 1,
+            "revision": 2,
+            "evidence": {
+              "writer": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+              "reviewer": "6208224d-d716-4192-8235-4edb0b2a2af0",
+              "snapshot": "ecf0a2cf41a4e1627dee33d18b72ae68c6c89f72a0249c391f584cadc5972aae"
+            }
+          },
+          {
+            "round": 2,
+            "revision": 5,
+            "evidence": {
+              "round": 2,
+              "writer": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+              "reviewer": "6208224d-d716-4192-8235-4edb0b2a2af0",
+              "snapshot": "198e1c88831e021a8d45b33607182cffcc934632a8d522cbcdca8f36a26893f5"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 2,
+          "revision": 5,
+          "evidence": {
+            "round": 2,
+            "writer": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+            "reviewer": "6208224d-d716-4192-8235-4edb0b2a2af0",
+            "snapshot": "198e1c88831e021a8d45b33607182cffcc934632a8d522cbcdca8f36a26893f5"
+          }
+        },
+        "reopenings": [
+          {
+            "round": 2,
+            "fromRound": 1,
+            "fromRevision": 2,
+            "closedRevision": 3,
+            "reason": "D 复测：未知值显示为正常，按契约 v1 §4 返修",
+            "at": "2026-12-25T11:09:26.388Z"
+          }
+        ],
+        "rounds": [
+          {
+            "round": 1,
+            "approval": "lead/batch-1",
+            "t1Pointer": "slices/split-status/drafts/1/",
+            "writes": [
+              "web/status.html"
+            ]
+          },
+          {
+            "round": 2,
+            "approval": "lead/C-rework",
+            "t1Pointer": "T1 C 第 2 轮",
+            "writes": [
+              "web/status.html"
+            ]
+          }
+        ],
+        "scopes": [
+          "web/status.html"
+        ]
+      },
+      {
+        "id": "S",
+        "seat": "tester",
+        "role": "tester",
+        "assignee": "samples",
+        "round": 1,
+        "scope": "integration",
+        "key": [
+          "draft",
+          "task-1",
+          2,
+          "S",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [],
+        "writes": [
+          "tests/status.json"
+        ],
+        "approval": "lead/batch-2",
+        "t1Pointer": "slices/split-status/drafts/2/",
+        "taskId": "task-4",
+        "sent": true,
+        "request": {
+          "subject": "FSFT S",
+          "description": "[\"draft\",\"task-1\",2,\"S\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/drafts/2/",
+          "write_scopes": [
+            "tests/status.json"
+          ],
+          "blocked_by": [
+            "task-1"
+          ]
+        },
+        "acceptances": [
+          {
+            "round": 1,
+            "revision": 2,
+            "evidence": {
+              "reviewer": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+              "sample": "8cfc8c7c12db34bd7570d8d0d5c897838a39fd496a707d5913c7333bd7157b44"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 1,
+          "revision": 2,
+          "evidence": {
+            "reviewer": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+            "sample": "8cfc8c7c12db34bd7570d8d0d5c897838a39fd496a707d5913c7333bd7157b44"
+          }
+        }
+      },
+      {
+        "id": "B",
+        "seat": "writer-backend",
+        "role": "writer",
+        "assignee": "server",
+        "round": 1,
+        "scope": "writer-backend",
+        "key": [
+          "draft",
+          "task-1",
+          2,
+          "B",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [
+          "S"
+        ],
+        "writes": [
+          "server/Status.java"
+        ],
+        "approval": "lead/batch-2",
+        "t1Pointer": "slices/split-status/drafts/2/",
+        "taskId": "task-5",
+        "sent": true,
+        "request": {
+          "subject": "FSFT B",
+          "description": "[\"draft\",\"task-1\",2,\"B\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/drafts/2/",
+          "write_scopes": [
+            "server/Status.java"
+          ],
+          "blocked_by": [
+            "task-1",
+            "task-4"
+          ]
+        },
+        "acceptances": [
+          {
+            "round": 1,
+            "revision": 2,
+            "evidence": {
+              "writer": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+              "reviewer": "28656ff0-da79-4736-8676-b2b5bd477adc",
+              "asset": "acc096e895254b3701a2ce4c1291311174ff075a49aca92a22165179fecd25b8"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 1,
+          "revision": 2,
+          "evidence": {
+            "writer": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+            "reviewer": "28656ff0-da79-4736-8676-b2b5bd477adc",
+            "asset": "acc096e895254b3701a2ce4c1291311174ff075a49aca92a22165179fecd25b8"
+          }
+        }
+      },
+      {
+        "id": "D",
+        "seat": "tester",
+        "role": "tester",
+        "assignee": "verification",
+        "round": 1,
+        "scope": "integration",
+        "key": [
+          "draft",
+          "task-1",
+          2,
+          "D",
+          "c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4"
+        ],
+        "dependsOn": [
+          "A",
+          "B",
+          "C"
+        ],
+        "writes": [
+          "tests/replay.mjs",
+          "tests/result.json"
+        ],
+        "approval": "lead/batch-2",
+        "t1Pointer": "slices/split-status/drafts/2/",
+        "taskId": "task-6",
+        "sent": true,
+        "request": {
+          "subject": "FSFT D",
+          "description": "[\"draft\",\"task-1\",2,\"D\",\"c3b271da7c5d40c9d05e5ef65cd66a7685b35e43212e20a9944a3a6e048ed5c4\"]\nslices/split-status/drafts/2/",
+          "write_scopes": [
+            "tests/replay.mjs",
+            "tests/result.json"
+          ],
+          "blocked_by": [
+            "task-1",
+            "task-2",
+            "task-5",
+            "task-3"
+          ]
+        },
+        "acceptances": [
+          {
+            "round": 1,
+            "revision": 2,
+            "evidence": {
+              "tester": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+              "samples": "8cfc8c7c12db34bd7570d8d0d5c897838a39fd496a707d5913c7333bd7157b44",
+              "result": "7f79b7a17e17150afa6b1524e0e813f87fd8eadda42cd95ff80bef4fdd5fdc7b"
+            }
+          }
+        ],
+        "acceptance": {
+          "round": 1,
+          "revision": 2,
+          "evidence": {
+            "tester": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+            "samples": "8cfc8c7c12db34bd7570d8d0d5c897838a39fd496a707d5913c7333bd7157b44",
+            "result": "7f79b7a17e17150afa6b1524e0e813f87fd8eadda42cd95ff80bef4fdd5fdc7b"
+          }
+        }
+      }
+    ],
+    "appointments": [
+      {
+        "id": "lead",
+        "instanceId": "fsft-v3-fullstack",
+        "runtimeName": "lead",
+        "seat": "lead",
+        "status": "active",
+        "taskId": null
+      },
+      {
+        "id": "apt-1",
+        "seat": "splitter",
+        "runtimeName": "splitter",
+        "instanceId": "b23064a6-1ffd-40d9-bf6a-1f0988943c63",
+        "taskId": "task-1",
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-2",
+        "seat": "writer-fpga",
+        "runtimeName": "writer-fpga",
+        "instanceId": "838189b4-ec42-4734-a15a-090db641985b",
+        "taskId": "task-2",
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-3",
+        "seat": "writer-frontier",
+        "runtimeName": "writer-frontier",
+        "instanceId": "4dba81c0-0585-4225-bb4d-a7c261d71041",
+        "taskId": "task-3",
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-4",
+        "seat": "writer-fpga/reviewer",
+        "runtimeName": "writer-fpga/reviewer",
+        "instanceId": "5d055dc4-d555-478f-8a49-b5db4c69c380",
+        "taskId": null,
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-5",
+        "seat": "writer-frontier/reviewer",
+        "runtimeName": "writer-frontier/reviewer",
+        "instanceId": "6208224d-d716-4192-8235-4edb0b2a2af0",
+        "taskId": null,
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-6",
+        "seat": "tester",
+        "runtimeName": "tester",
+        "instanceId": "3f773fce-cb58-4f8e-8ccd-499f67135bef",
+        "taskId": "task-4",
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-7",
+        "seat": "reviewer-lead",
+        "runtimeName": "reviewer-lead",
+        "instanceId": "26ef726c-397c-4ac2-bfef-fce100bfaf72",
+        "taskId": null,
+        "status": "active",
+        "shell": false
+      },
+      {
+        "id": "apt-8",
+        "seat": "writer-backend",
+        "runtimeName": "writer-backend",
+        "instanceId": "e9ca5634-fbe4-4044-86d9-7d4bb182c410",
+        "taskId": "task-5",
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-9",
+        "seat": "writer-backend/reviewer",
+        "runtimeName": "writer-backend/reviewer",
+        "instanceId": "28656ff0-da79-4736-8676-b2b5bd477adc",
+        "taskId": null,
+        "status": "ended",
+        "shell": false
+      },
+      {
+        "id": "apt-10",
+        "seat": "tester",
+        "runtimeName": "tester-d",
+        "instanceId": "34b05c8d-aed2-4cb2-8376-fd1af3965de9",
+        "taskId": "task-6",
+        "status": "ended",
+        "shell": false
+      }
+    ],
+    "approvals": [
+      {
+        "id": "lead/split-r1",
+        "tasks": [
+          {
+            "id": "split",
+            "round": 1
+          }
+        ],
+        "at": "2026-12-25T11:08:36.576Z"
+      },
+      {
+        "id": "lead/batch-1",
+        "tasks": [
+          {
+            "id": "A",
+            "round": 1
+          },
+          {
+            "id": "C",
+            "round": 1
+          }
+        ],
+        "at": "2026-12-25T11:08:38.237Z"
+      },
+      {
+        "id": "lead/split-r2",
+        "tasks": [
+          {
+            "id": "split",
+            "round": 2
+          }
+        ],
+        "at": "2026-12-25T11:08:50.625Z"
+      },
+      {
+        "id": "lead/batch-2",
+        "tasks": [
+          {
+            "id": "S",
+            "round": 1
+          },
+          {
+            "id": "B",
+            "round": 1
+          },
+          {
+            "id": "D",
+            "round": 1
+          }
+        ],
+        "at": "2026-12-25T11:09:01.896Z"
+      },
+      {
+        "id": "lead/C-rework",
+        "tasks": [
+          {
+            "id": "C",
+            "round": 2
+          }
+        ],
+        "at": "2026-12-25T11:09:26.466Z"
+      }
+    ],
+    "rulings": [
+      {
+        "topic": "样本归属",
+        "decision": "Tester 单独发布 S，B、D 只读引用",
+        "at": "2026-12-25T11:08:38.228Z"
+      },
+      {
+        "topic": "暂停 D",
+        "decision": "C 返修并重新验收前不执行 D 的剩余用例",
+        "at": "2026-12-25T11:09:26.381Z"
+      }
+    ]
+  },
+  "counts": {
+    "batchApprovals": 5,
+    "extraRulings": 2,
+    "t1Sends": 8
+  },
+  "trial": {
+    "script": "9b5bbd47e2608e0a05ce04f3e666423077b0b1cc10e9d56b8bb69a146283f42b",
+    "samples": "8cfc8c7c12db34bd7570d8d0d5c897838a39fd496a707d5913c7333bd7157b44",
+    "product": "ecf0a2cf41a4e1627dee33d18b72ae68c6c89f72a0249c391f584cadc5972aae",
+    "cases": [
+      {
+        "input": "ok",
+        "expected": "正常",
+        "actual": "正常",
+        "pass": true
+      },
+      {
+        "input": "busy",
+        "expected": "警告",
+        "actual": "正常",
+        "pass": false
+      },
+      {
+        "input": "unknown",
+        "expected": "警告",
+        "actual": "正常",
+        "pass": false
+      }
+    ],
+    "rerun": {
+      "product": "198e1c88831e021a8d45b33607182cffcc934632a8d522cbcdca8f36a26893f5",
+      "cases": [
+        {
+          "input": "ok",
+          "expected": "正常",
+          "actual": "正常",
+          "pass": true
+        },
+        {
+          "input": "busy",
+          "expected": "警告",
+          "actual": "警告",
+          "pass": true
+        },
+        {
+          "input": "unknown",
+          "expected": "警告",
+          "actual": "警告",
+          "pass": true
+        }
+      ]
+    }
+  }
+}

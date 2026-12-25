@@ -8,7 +8,7 @@ export function sameDispatch(row, task) {
   const request = row?.request;
   return Boolean(request && task && task.subject === request.subject
     && task.description === request.description
-    && isDeepStrictEqual(task.writeScopes, request.write_scopes)
+    && isDeepStrictEqual(task.writeScopes, row.scopes ?? request.write_scopes)
     && isDeepStrictEqual(task.blockedBy, request.blocked_by));
 }
 
@@ -54,21 +54,40 @@ export function dispatchLedger(path, teamRoot, repo) {
     init() {
       writeFileSync(path, JSON.stringify({ version: 1, teamRoot, dispatches: [], appointments: [{
         id: 'lead', instanceId: teamRoot, runtimeName: 'lead', seat: 'lead', status: 'active', taskId: null,
-      }] }) + '\n', { flag: 'wx', flush: true });
+      }], approvals: [], rulings: [] }) + '\n', { flag: 'wx', flush: true });
     },
     read,
     approve(plan, approval, t1Pointer) {
-      const checked = validate(plan, repo);
-      if (checked.teamRoot !== teamRoot) throw new Error('草案的 Team 根不匹配');
       return change(state => {
+        const checked = validate(plan, repo, state.dispatches.map(row => row.id));
+        if (checked.teamRoot !== teamRoot) throw new Error('草案的 Team 根不匹配');
+        state.approvals ??= [];
+        const approved = [];
         for (const task of checked.tasks) {
-          if (state.dispatches.some(row => row.id === task.id)) throw new Error('已批准任务：' + task.id);
-          const split = task.role === 'splitter' ? undefined : entry(state, 'split');
-          if (split && (split.taskId !== task.key[1] || !split.acceptance)) {
-            throw new Error('执行草案须引用已验收的切分任务');
+          const existing = state.dispatches.find(row => row.id === task.id);
+          if (existing) {
+            // 同一任务的后续轮次（第二轮切分、返修）：保留原始关联键与任务 ID，只推进执行轮次、写域与 T1。
+            if (!(Number.isInteger(task.round) && task.round > existing.round)
+              || existing.role !== task.role || JSON.stringify(existing.key) !== JSON.stringify(task.key)) {
+              throw new Error('已批准任务：' + task.id);
+            }
+            existing.rounds = [...(existing.rounds ?? [{ round: existing.round, approval: existing.approval,
+              t1Pointer: existing.t1Pointer, writes: existing.writes }]),
+              { round: task.round, approval, t1Pointer, writes: task.writes }];
+            existing.round = task.round;
+            existing.approval = approval;
+            existing.t1Pointer = t1Pointer;
+            existing.writes = task.writes;
+            existing.scopes = task.writes;
+            approved.push({ id: task.id, round: task.round });
+            continue;
           }
+          const split = task.role === 'splitter' ? undefined : entry(state, 'split');
+          if (split && split.taskId !== task.key[1]) throw new Error('执行草案须引用本队切分任务');
           state.dispatches.push({ ...task, approval, t1Pointer, taskId: null, sent: false });
+          approved.push({ id: task.id, round: task.round });
         }
+        state.approvals.push({ id: approval, tasks: approved, at: new Date().toISOString() });
         return checked;
       });
     },
@@ -81,7 +100,10 @@ export function dispatchLedger(path, teamRoot, repo) {
           if (!upstream.taskId) throw new Error('前置任务尚未建单：' + dep);
           return upstream.taskId;
         });
-        if (row.role !== 'splitter') dependencyIds.unshift(entry(state, 'split').taskId);
+        // 切分任务验收关闭后建的任务沿用它作前置；分批批准时（切分仍 in_progress）不设该依赖。
+        if (row.role !== 'splitter' && entry(state, 'split').acceptance) {
+          dependencyIds.unshift(entry(state, 'split').taskId);
+        }
         row.request = {
           subject: 'FSFT ' + row.id,
           description: JSON.stringify(row.key) + '\n' + row.t1Pointer,
@@ -142,9 +164,49 @@ export function dispatchLedger(path, teamRoot, repo) {
         const row = entry(state, id);
         if (row.taskId !== task.id || !sameDispatch(row, task) || task.status !== 'in_progress'
           || !state.appointments.some(item => item.taskId === task.id && item.runtimeName === task.owner)
-          || row.acceptance || !evidence) throw new Error('关单证据无法与派单对账：' + id);
-        row.acceptance = { revision: task.revision, evidence };
+          || !evidence) throw new Error('关单证据无法与派单对账：' + id);
+        const reopened = row.reopenings?.at(-1);
+        if (row.acceptance && !(reopened && reopened.fromRevision === row.acceptance.revision
+          && reopened.fromRound < row.round)) {
+          throw new Error('关单证据无法与派单对账：' + id);
+        }
+        const accepted = { round: row.round, revision: task.revision, evidence };
+        row.acceptances = [...(row.acceptances ?? (row.acceptance
+          ? [{ round: row.acceptance.round ?? row.acceptance.revision, ...row.acceptance }] : [])), accepted];
+        row.acceptance = accepted;
       });
+    },
+    reopen(id, task, reason) {
+      return change(state => {
+        const row = entry(state, id);
+        if (row.taskId !== task.id || !sameDispatch(row, task) || task.status !== 'completed'
+          || !row.acceptance || row.acceptance.revision + 1 !== task.revision || !reason) {
+          throw new Error('重开须针对已验收关闭的派单：' + id);
+        }
+        row.reopenings = [...(row.reopenings ?? []), { round: row.round + 1, fromRound: row.round,
+          fromRevision: row.acceptance.revision, closedRevision: task.revision, reason,
+          at: new Date().toISOString() }];
+        return { id, round: row.round + 1 };
+      });
+    },
+    rule(topic, decision) {
+      return change(state => {
+        if (typeof topic !== 'string' || !topic || typeof decision !== 'string' || !decision) {
+          throw new Error('裁决须有主题与结论');
+        }
+        state.rulings ??= [];
+        state.rulings.push({ topic, decision, at: new Date().toISOString() });
+        return state.rulings.length;
+      });
+    },
+    counts() {
+      const state = read();
+      const approvals = state.approvals ?? [];
+      return {
+        batchApprovals: approvals.length,
+        extraRulings: (state.rulings ?? []).length,
+        t1Sends: approvals.reduce((sum, item) => sum + item.tasks.length, 0),
+      };
     },
   };
 }
