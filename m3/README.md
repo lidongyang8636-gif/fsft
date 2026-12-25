@@ -58,6 +58,25 @@ node m3/mvp-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/v3-sing
 
 M2 完整冻结仍需补 §5 全栈走查、任务重开及批量 Lead 操作计数。生产入口、断电恢复、多进程同时写台账、真实模型分工和真实浏览器为 `NOT RUN`。M3 权限实测的覆盖范围沿用下节。
 
+## RC3 Agent Preset 工具裁剪
+
+[preset-tools.mjs](preset-tools.mjs) 读取宿主已经装配的 preset ID，在 `agent/created` 对指定只读 preset 安装实例级 `tools.restrict()` 白名单，同时用 `tools.guard()` 拒绝白名单外的调用。正常保留 `read`、Team 查询、`list_agents`、`send_message` 和 `wait_agent`。前端 writer 使用两个固定 preset 的 `spawn` 工具派生 analyst 和 reviewer，两个入口均省略 `allowedAgentPresets`，模型参数无法改变选择。
+
+```sh
+node m3/preset-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js
+node m3/preset-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-preset-smoke.json
+```
+
+| 验收项 | RC3 实测 |
+|---|---|
+| 继承工具 | 两个只读实例的注册表查询和首轮模型 schema 都移除了共享 MCP 工具和加载入口。读文件、查询 Team 和回传消息成功。 |
+| 自身作用域工具 | 测试插件在两席自身作用域注册一个 mock MCP 探针。它仍出现在 schema 中，执行守卫以 `FSFT_PRESET_TOOL_DENIED` 拒绝调用。 |
+| Lead 和 writer | Lead 和 writer 成功调用共享 MCP。Writer 可按需加载并调用 MCP。Writer 的 T1 写域内写入成功，越界写入被 M3 拒绝，Lead 按现有流程关单。 |
+
+烟测使用真实 `sdk-preset` 与两个回环 MCP 端点。两席共收到八条 `FSFT_PRESET_TOOL_DENIED`，MCP 服务端仅收到 Lead 和 writer 的三次工具调用。[Preset 烟测证据](evidence/rc3-preset-smoke.json)
+
+该验证使用 native 工具注册表。PTC、热更新、生效后恢复、部署环境中的真实 MCP 服务和其他角色组合为 `NOT RUN`。执行白名单按工具名匹配。部署时须由受信插件提供白名单中的工具，并固定 Lead、writer 和只读席位的派生入口。
+
 ## 判定与错误码
 
 | 错误码 | 触发条件 |
@@ -73,13 +92,14 @@ M2 完整冻结仍需补 §5 全栈走查、任务重开及批量 Lead 操作计
 | `FSFT_EARLY_CLOSE` | 非 Lead 尝试执行 `team_task_update complete` |
 | `FSFT_ACCEPTANCE_REQUIRED` | 使用派单台账时，Lead 的关单请求缺少当前 revision 对应的验收记录 |
 | `FSFT_TEAM_MISMATCH` / `FSFT_DISPATCH_MISMATCH` | 调用者不属于台账所在 Team，或任务板与获批派单、任命实例不符 |
+| `FSFT_PRESET_TOOL_DENIED` | 指定只读 preset 调用白名单以外的工具 |
 | `FSFT_POLICY_UNAVAILABLE` / `FSFT_POLICY_INVALID` / `FSFT_AUDIT_UNAVAILABLE` | 台账、任务写域或审计异常，按 fail-closed 拒绝 |
 
 ## 边界与 NOT RUN
 
 - 基础烟测用临时任命清单。单容器 MVP 已在隔离工作区接通持久派单台账及 SDK 恢复。生产管理入口为 `NOT RUN`。
 - 活动任命设置 `shell: true` 后，当前守卫只放行进程，命令内部路径仍由 DSH 沙箱保护工作区，无法按任务逐文件约束。受信 shell 的逐路径约束为 `NOT RUN`，实测任命全部保持 `shell: false`。
-- M3 任务守卫的受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update`。MCP、浏览器、网络、workflow 及其他插件的专项集成为 `NOT RUN`。
+- M3 任务守卫的受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update`。只读 preset 的 MCP 裁剪已有上述回环实测。生产 MCP、浏览器、网络、workflow 及其他插件的专项集成仍为 `NOT RUN`。
 - SDK 实测覆盖 `reviewer-lead`、`writer-frontier/analyst` 和 `writer-frontier/reviewer`。FPGA 和后端的嵌套席位由策略单测覆盖。
 - 实测环境为 Windows、Node `24.24.0`、DSH `0.3.0-rc.3`。Linux、macOS 与 Windows junction 或符号链接竞态为 `NOT RUN`。
 - 模拟模型按脚本选择工具。真实模型行为和生产审计持久化为 `NOT RUN`。

@@ -49,7 +49,7 @@ export async function localModel(reply, { maxRequests = 60 } = {}) {
 
 export async function runSdk({
   cli, root, model, sessionId, resume,
-  patch = join(root, 'team.json'), prompt, onEvent,
+  patch = join(root, 'team.json'), profile = 'sdk', prompt, onEvent,
 }) {
   const cwd = join(root, 'workspace');
   const env = {
@@ -60,7 +60,7 @@ export async function runSdk({
   for (const key of ['PATH', 'SystemRoot', 'ComSpec', 'PATHEXT', 'TEMP', 'TMP', 'LANG']) {
     if (process.env[key]) env[key] = process.env[key];
   }
-  const child = spawn(process.execPath, [cli, 'sdk', '--patch', patch],
+  const child = spawn(process.execPath, [cli, '--profile', profile, '--patch', patch],
     { cwd, env, windowsHide: true, timeout: 60000 });
   const exit = once(child, 'close');
   let tail = '';

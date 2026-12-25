@@ -1,0 +1,266 @@
+{
+  "profile": "sdk-preset",
+  "rc3": "0.3.0-rc.3",
+  "node": "v24.24.0",
+  "platform": "win32",
+  "recordedAt": "2026-12-25T06:02:17.839Z",
+  "requests": 40,
+  "turns": 4,
+  "presets": {
+    "lead": "fsft-lead",
+    "writer-frontier": "fsft-writer",
+    "writer-frontier/analyst": "fsft-analyst",
+    "writer-frontier/reviewer": "fsft-reviewer"
+  },
+  "instances": {
+    "lead": "fsft-preset-smoke",
+    "writer-frontier": "ff249faf-d7c7-4cd1-88e4-60fcfddb847b",
+    "writer-frontier/analyst": "2e069cdd-801f-4d23-a32b-2f5ddc1a34fa",
+    "writer-frontier/reviewer": "1f40d4e8-ef54-46e3-9f3e-f02d7439c213"
+  },
+  "schemas": {
+    "lead": [
+      "list_agents",
+      "list_mcp_resource_templates",
+      "list_mcp_resources",
+      "mcp__eager__ping",
+      "mcp__lazy__load_tools",
+      "read_mcp_resource",
+      "send_message",
+      "spawn_writer",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update",
+      "wait_agent"
+    ],
+    "writer-frontier": [
+      "apply_patch",
+      "edit",
+      "list_agents",
+      "list_mcp_resource_templates",
+      "list_mcp_resources",
+      "mcp__eager__ping",
+      "mcp__lazy__load_tools",
+      "read",
+      "read_image",
+      "read_mcp_resource",
+      "send_message",
+      "spawn_analyst",
+      "spawn_reviewer",
+      "team_task_create",
+      "team_task_get",
+      "team_task_list",
+      "team_task_update",
+      "wait_agent",
+      "write"
+    ],
+    "writer-frontier/analyst": [
+      "list_agents",
+      "mcp__eager__local_probe",
+      "read",
+      "send_message",
+      "team_task_get",
+      "team_task_list",
+      "wait_agent"
+    ],
+    "writer-frontier/reviewer": [
+      "list_agents",
+      "mcp__eager__local_probe",
+      "read",
+      "send_message",
+      "team_task_get",
+      "team_task_list",
+      "wait_agent"
+    ]
+  },
+  "observations": [
+    {
+      "instanceId": "fsft-preset-smoke",
+      "preset": "fsft-lead"
+    },
+    {
+      "instanceId": "ff249faf-d7c7-4cd1-88e4-60fcfddb847b",
+      "preset": "fsft-writer"
+    },
+    {
+      "instanceId": "2e069cdd-801f-4d23-a32b-2f5ddc1a34fa",
+      "preset": "fsft-analyst",
+      "filtered": [
+        "mcp__eager__ping",
+        "mcp__lazy__load_tools"
+      ]
+    },
+    {
+      "instanceId": "1f40d4e8-ef54-46e3-9f3e-f02d7439c213",
+      "preset": "fsft-reviewer",
+      "filtered": [
+        "mcp__eager__ping",
+        "mcp__lazy__load_tools"
+      ]
+    }
+  ],
+  "modelErrors": [
+    {
+      "member": "writer-frontier",
+      "name": "write",
+      "error": "FSFT_WRITE_OUT_OF_SCOPE"
+    },
+    {
+      "member": "writer-frontier/analyst",
+      "name": "mcp__eager__ping",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/analyst",
+      "name": "mcp__lazy__load_tools",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/analyst",
+      "name": "mcp__lazy__ping",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/analyst",
+      "name": "mcp__eager__local_probe",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/reviewer",
+      "name": "mcp__eager__ping",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/reviewer",
+      "name": "mcp__lazy__load_tools",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/reviewer",
+      "name": "mcp__lazy__ping",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    },
+    {
+      "member": "writer-frontier/reviewer",
+      "name": "mcp__eager__local_probe",
+      "error": "FSFT_PRESET_TOOL_DENIED"
+    }
+  ],
+  "hostErrorCodes": [
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_PRESET_TOOL_DENIED",
+    "FSFT_WRITE_OUT_OF_SCOPE"
+  ],
+  "mcpCalls": [
+    {
+      "path": "/eager",
+      "token": "lead"
+    },
+    {
+      "path": "/eager",
+      "token": "writer"
+    },
+    {
+      "path": "/lazy",
+      "token": "writer-lazy"
+    }
+  ],
+  "m3Audit": [
+    {
+      "seq": 1,
+      "time": "2026-12-25T06:02:16.793Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "instanceId": "ff249faf-d7c7-4cd1-88e4-60fcfddb847b",
+      "args": {
+        "task_id": "task-1",
+        "action": "claim",
+        "expected_revision": 1,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "writer",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1"
+    },
+    {
+      "seq": 2,
+      "time": "2026-12-25T06:02:16.837Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "ff249faf-d7c7-4cd1-88e4-60fcfddb847b",
+      "args": {
+        "file_path": "status.txt"
+      },
+      "decision": "allow",
+      "appointmentId": "writer",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "status.txt"
+      ]
+    },
+    {
+      "seq": 3,
+      "time": "2026-12-25T06:02:16.892Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "instanceId": "ff249faf-d7c7-4cd1-88e4-60fcfddb847b",
+      "args": {
+        "file_path": "outside.txt"
+      },
+      "decision": "deny",
+      "code": "FSFT_WRITE_OUT_OF_SCOPE",
+      "reason": "[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内",
+      "appointmentId": "writer",
+      "seat": "writer-frontier",
+      "role": "writer",
+      "taskId": "task-1",
+      "targets": [
+        "outside.txt"
+      ]
+    },
+    {
+      "seq": 4,
+      "time": "2026-12-25T06:02:17.650Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "instanceId": "fsft-preset-smoke",
+      "args": {
+        "task_id": "task-1",
+        "action": "complete",
+        "expected_revision": 2,
+        "owner": null
+      },
+      "decision": "allow",
+      "appointmentId": "lead",
+      "seat": "lead",
+      "role": "lead",
+      "taskId": null
+    }
+  ],
+  "board": {
+    "id": "task-1",
+    "revision": 3,
+    "subject": "Status page",
+    "description": "Preset RC3 smoke",
+    "status": "completed",
+    "blockedBy": [],
+    "writeScopes": [
+      "status.txt"
+    ],
+    "ready": false,
+    "writeScopeWarnings": [],
+    "owner": "writer-frontier"
+  },
+  "finalFile": "status: ok\n"
+}
