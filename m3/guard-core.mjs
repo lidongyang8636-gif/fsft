@@ -1,5 +1,6 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { sameDispatch } from './dispatch-ledger.mjs';
 
 export const ERROR_NAME = 'FsftGuardError';
 
@@ -136,7 +137,7 @@ function scopeOwners(policy, tasks, targetKey) {
   return owners;
 }
 
-function evaluate({ registry, workspaceRoot, policy, runtimeName, instanceId, tool, args, tasks }) {
+function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, instanceId, tool, args, tasks }) {
   const actor = { instanceId, runtimeName };
   const allow = (extra = {}) => ({ managed: true, allow: true, actor, ...extra });
   const deny = (code, detail, extra = {}) => ({
@@ -151,6 +152,11 @@ function evaluate({ registry, workspaceRoot, policy, runtimeName, instanceId, to
   if (!isObject(policy) || policy.version !== 1 || !Array.isArray(policy.appointments)) {
     return deny('FSFT_POLICY_INVALID', '任命台账格式无效');
   }
+  const bound = policy.teamRoot !== undefined || policy.dispatches !== undefined;
+  if (bound && (typeof policy.teamRoot !== 'string' || !Array.isArray(policy.dispatches))) {
+    return deny('FSFT_POLICY_INVALID', '派单台账格式无效');
+  }
+  if (bound && teamRoot !== policy.teamRoot) return deny('FSFT_TEAM_MISMATCH', '调用者不属于该 Team');
   if (typeof instanceId !== 'string' || instanceId.length === 0
     || typeof runtimeName !== 'string' || runtimeName.length === 0) {
     return deny('FSFT_IDENTITY_UNAVAILABLE', '无法确认调用实例或运行时名称');
@@ -200,6 +206,18 @@ function evaluate({ registry, workspaceRoot, policy, runtimeName, instanceId, to
     if (isObject(args) && args.action === 'complete' && seatRole !== 'lead') {
       return deny('FSFT_EARLY_CLOSE', '任务只能由 Lead 验收后关闭', base);
     }
+    if (bound && args?.action === 'complete') {
+      const task = getTask(tasks, args.task_id);
+      const row = policy.dispatches.find(item => item.taskId === args.task_id);
+      if (!sameDispatch(row, task) || row.acceptance?.revision !== task.revision
+        || args.expected_revision !== task.revision || task.status !== 'in_progress') {
+        return deny('FSFT_ACCEPTANCE_REQUIRED', '关单须关联当前版本的验收记录', base);
+      }
+    }
+    if (bound && seatRole !== 'lead' && (args?.task_id !== appointment.taskId
+      || !['claim', 'release'].includes(args?.action))) {
+      return deny('FSFT_DISPATCH_MISMATCH', '任务状态操作超出本次派单', base);
+    }
     return allow(base);
   }
 
@@ -227,6 +245,10 @@ function evaluate({ registry, workspaceRoot, policy, runtimeName, instanceId, to
     if (task.status !== 'in_progress' || task.owner !== runtimeName) {
       return deny('FSFT_TASK_NOT_ACTIVE',
         '任务须为 in_progress 且 owner 与本实例一致（当前 ' + task.status + ' / ' + (task.owner ?? 'none') + '）', base);
+    }
+    if (bound && (task.ownerId !== instanceId
+      || !sameDispatch(policy.dispatches.find(row => row.taskId === task.id), task))) {
+      return deny('FSFT_DISPATCH_MISMATCH', '任务板与获批派单或实例不一致', base);
     }
     const scopes = taskScopes(task);
     if (scopes === undefined) {

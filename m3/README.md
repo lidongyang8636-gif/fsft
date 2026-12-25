@@ -35,6 +35,29 @@ node m3/smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-guard-s
 
 完整原始记录见 [evidence/rc3-guard-smoke.json](evidence/rc3-guard-smoke.json)。其中模型侧 9 次拒绝、宿主 9 条失败 `tool/result` 和守卫 9 条 deny 审计逐项对应。单测同时覆盖尚未在 SDK 烟测中触发的 `analyst`、writer 下 `reviewer`、`writer-fpga`、`writer-backend`、`writer-frontier` 只读子席位与 `str_replace_editor`。
 
+## V3 单容器 MVP 串接
+
+[dispatch-ledger.mjs](dispatch-ledger.mjs) 将批准批次、T1 关联键、Team 任务 ID、写域、实例任命和验收摘要写入同一份台账。Lead 是该 Team 台账的唯一写者。台账在发送建单请求前落盘，更新时以同目录临时文件替换旧文件。[mvp-smoke.mjs](mvp-smoke.mjs) 在隔离工作区内启动真实 RC3 SDK，模型请求走本机回环。
+
+```sh
+node --test m2/validate.test.mjs m3/guard-core.test.mjs m3/dispatch-ledger.test.mjs
+node m3/mvp-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js
+node m3/mvp-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/v3-single-container-mvp.json
+```
+
+| 验收项 | RC3 实测 |
+|---|---|
+| 切分 T1 | Splitter 写入指定草案、交接书、冻结清单。守卫拒绝同目录的未列明文件。Lead 核对摘要并批准前端与测试任务。 |
+| 建单恢复 | 控制端丢弃建单回执后重启 SDK。Lead 翻页核对并复用前端任务 task-2，只创建尚未发送的测试任务。重复键、写域变动和在途零匹配由构造的板快照验证。 |
+| 独立验收 | analyst 与 reviewer 使用不同实例，读取成功，写入被拒绝。Tester 执行 reviewer 签核的同一组断言，初版通过 1/2，修订版通过 2/2。Lead 缺验收记录时关单被拒，补齐证据后关单。 |
+| 换人与隔离 | 继任者沿用 task-2，旧实例写入被拒。第二个 Team 可创建同名 writer，看到自己的空任务板，且无法使用第一队台账写入。 |
+| 容量与唤醒 | 以 3 为上限，第四个并发派生返回 ACTIVATION_LIMIT_REACHED。Tester 结束回合后显示 inactive，由明确消息唤醒。 |
+| 完成后恢复 | 重启后逐页找回三张已完成任务，任务 ID、owner、revision、依赖和验收记录与台账一致。 |
+
+2026-12-23 的 Windows 实测共 125 次本机模拟请求。宿主报告 7 次预期拒绝，其中 6 次有守卫审计，另一次为 RC3 容量限制。状态断言在 Node 的固定页面脚本与 DOM 桩上运行。[V3 单容器验收证据](evidence/v3-single-container-mvp.json)
+
+M2 完整冻结仍需补 §5 全栈走查、任务重开及批量 Lead 操作计数。生产入口、断电恢复、多进程同时写台账、真实模型分工和真实浏览器为 `NOT RUN`。M3 权限实测的覆盖范围沿用下节。
+
 ## 判定与错误码
 
 | 错误码 | 触发条件 |
@@ -48,13 +71,15 @@ node m3/smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-guard-s
 | `FSFT_PATH_OUTSIDE_WORKSPACE` / `FSFT_INVALID_PATH` | 路径穿越、工作区外绝对路径、保留名或非法相对路径 |
 | `FSFT_SHELL_NOT_AUTHORIZED` | 可写任命未显式设置 `shell: true` 就调用 shell |
 | `FSFT_EARLY_CLOSE` | 非 Lead 尝试执行 `team_task_update complete` |
+| `FSFT_ACCEPTANCE_REQUIRED` | 使用派单台账时，Lead 的关单请求缺少当前 revision 对应的验收记录 |
+| `FSFT_TEAM_MISMATCH` / `FSFT_DISPATCH_MISMATCH` | 调用者不属于台账所在 Team，或任务板与获批派单、任命实例不符 |
 | `FSFT_POLICY_UNAVAILABLE` / `FSFT_POLICY_INVALID` / `FSFT_AUDIT_UNAVAILABLE` | 台账、任务写域或审计异常，按 fail-closed 拒绝 |
 
 ## 边界与 NOT RUN
 
-- 任命台账由实测驱动写入临时 JSON 文件，守卫每次调用重新读取，以证明真实拦截。与 M2 派单台账、持久化恢复及生产管理入口的整合为 `NOT RUN`。
+- 基础烟测用临时任命清单。单容器 MVP 已在隔离工作区接通持久派单台账及 SDK 恢复。生产管理入口为 `NOT RUN`。
 - 活动任命设置 `shell: true` 后，当前守卫只放行进程，命令内部路径仍由 DSH 沙箱保护工作区，无法按任务逐文件约束。受信 shell 的逐路径约束为 `NOT RUN`，实测任命全部保持 `shell: false`。
-- 受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update complete`。MCP、浏览器、网络、workflow 及后续插件注册的新写工具为 `NOT RUN`。
-- SDK 实测使用 `reviewer-lead` 验证只读拦截。嵌套 `writer-*/analyst`、`writer-*/reviewer` 的实时 SDK 拦截为 `NOT RUN`，策略单测覆盖其全部席位，M2.2 已覆盖嵌套具名寻址。
+- M3 任务守卫的受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update`。MCP、浏览器、网络、workflow 及其他插件的专项集成为 `NOT RUN`。
+- SDK 实测覆盖 `reviewer-lead`、`writer-frontier/analyst` 和 `writer-frontier/reviewer`。FPGA 和后端的嵌套席位由策略单测覆盖。
 - 实测环境为 Windows、Node `24.24.0`、DSH `0.3.0-rc.3`。Linux、macOS 与 Windows junction 或符号链接竞态为 `NOT RUN`。
-- 模拟模型按脚本选择工具，请求数只作为离线执行证据。真实模型行为、生产审计持久化和跨进程台账恢复为 `NOT RUN`。
+- 模拟模型按脚本选择工具。真实模型行为和生产审计持久化为 `NOT RUN`。

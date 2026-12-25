@@ -51,9 +51,11 @@ export function apply(ctx, config = {}) {
   ctx.tools.guard((exec) => {
     if (!isManagedTool(exec.name)) return undefined;
     let runtimeName;
+    let teamRoot;
     if (exec.agent !== undefined) {
       try {
         runtimeName = ctx.subagents.namesOf(exec.agent).self;
+        teamRoot = ctx.subagents.rootOf(exec.agent).id;
       } catch {
         runtimeName = undefined;
       }
@@ -80,9 +82,14 @@ export function apply(ctx, config = {}) {
         try {
           tasks = new Map(ctx.agentTeams.listTasks(exec.agent).map(task => [task.id, {
             id: task.id,
+            subject: task.subject,
+            description: task.description,
+            revision: task.revision,
             status: task.status,
             owner: task.ownerName,
+            ownerId: task.ownerId,
             writeScopes: task.writeScopes,
+            blockedBy: task.blockedBy,
           }]));
         } catch {
           tasks = new Map();
@@ -92,6 +99,7 @@ export function apply(ctx, config = {}) {
         registry,
         workspaceRoot: config.workspaceRoot,
         policy,
+        teamRoot,
         runtimeName,
         instanceId: exec.agent?.id,
         tool: exec.name,
