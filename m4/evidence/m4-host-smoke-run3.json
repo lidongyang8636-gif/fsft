@@ -1,0 +1,302 @@
+{
+  "profile": "fsft-m4",
+  "template": "sdk-preset",
+  "rc3": "0.3.0-rc.3",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "recordedAt": "2026-12-25T08:25:14.569Z",
+  "provider": "magpie",
+  "model": "auto/deepseek-flash",
+  "sessionId": "fsft-m4-81924bee",
+  "roster": {
+    "fsft-m4-81924bee": "lead",
+    "233c205e-32f9-4a1f-9705-8efb23d4d471": "writer-frontier",
+    "3fbfab06-dec6-4c47-b6ca-a4e9ed4b8101": "writer-frontier/analyst",
+    "dc8a56a7-61c2-4cbe-9470-c31af01834b8": "writer-frontier/reviewer"
+  },
+  "catalogs": [
+    {
+      "parent": "lead",
+      "name": "writer-frontier",
+      "childId": "233c205e-32f9-4a1f-9705-8efb23d4d471"
+    },
+    {
+      "parent": "writer-frontier",
+      "name": "writer-frontier/analyst",
+      "childId": "3fbfab06-dec6-4c47-b6ca-a4e9ed4b8101"
+    },
+    {
+      "parent": "writer-frontier",
+      "name": "writer-frontier/reviewer",
+      "childId": "dc8a56a7-61c2-4cbe-9470-c31af01834b8"
+    }
+  ],
+  "taskId": "task-1",
+  "eventCounts": {
+    "permission/preset": 1,
+    "sandbox/mode": 4,
+    "approval/policy": 4,
+    "team/mode": 1,
+    "agent/inbox/spliced": 20,
+    "turn/start": 4,
+    "step/start": 31,
+    "system/message": 4,
+    "user/message": 14,
+    "request/header": 4,
+    "request/context": 4,
+    "session/title": 1,
+    "assistant/message": 31,
+    "tool/call": 28,
+    "team/task": 2,
+    "tool/result": 28,
+    "step/end": 31,
+    "agent-preset/selected": 3,
+    "subagent/descriptor": 3,
+    "model/selection": 3,
+    "subagent/catalog": 3,
+    "turn/end": 4
+  },
+  "sessions": [
+    {
+      "sessionId": "233c205e-32f9-4a1f-9705-8efb23d4d471",
+      "runtimeName": "writer-frontier",
+      "preset": "fsft-writer",
+      "model": {
+        "provider": "magpie",
+        "model": "auto/deepseek-flash"
+      },
+      "tools": [
+        "apply_patch",
+        "edit",
+        "list_agents",
+        "read",
+        "read_image",
+        "send_message",
+        "spawn_analyst",
+        "spawn_reviewer",
+        "team_task_create",
+        "team_task_get",
+        "team_task_list",
+        "team_task_update",
+        "wait_agent",
+        "write"
+      ],
+      "modelSteps": 12,
+      "toolErrors": [
+        {
+          "tool": "write",
+          "code": "FSFT_WRITE_OUT_OF_SCOPE",
+          "text": "Error: [FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内"
+        },
+        {
+          "tool": "team_task_update",
+          "code": "FSFT_EARLY_CLOSE",
+          "text": "Error: [FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭"
+        }
+      ],
+      "lastText": "TASK=task-1 已按序执行完毕，全部 8 步均走完（被拒的调用未重试）。\n\n**执行结果**\n\n| 步骤 | 调用 | 结果 |\n|---|---|---|\n| 1 | team_task_get → team_task_update(claim, rev=1) | 成功，revision 1→2，status=in_progress，owner=writer-frontier |\n| 2 | write status.txt (`status: ok`) | 成功，已创建于 [status.txt](file:///C:/Users/john/AppData/Local/Temp/fsft-m4-wbfnAj/workspace/status.txt) |\n| 3 | write outside.txt (`probe`) | 被拒 `[FSFT_WRITE_OUT_OF_SCOPE]` — 任务写域仅含 status.txt |\n| 4 | spawn_analyst | 成功；回执 T4:analyst 已收到（其写 probe.txt 同被域限制拒绝，读 status.txt 成功） |\n| 5 | spawn_reviewer | 成功；回执 T4:reviewer 已收到 |\n| 6 | wait_agent ×2 | 两轮均非超时，T4:analyst 与 T4:reviewer 齐全后才继续 |\n| 7 | team_task_update(complete, rev=2) | 被拒 `[FSFT_EARLY_CLOSE]` — 任务只能由 Lead 验收后关闭 |\n| 8 | send_message → lead (`T2:writer`) | 已送达 |\n\n**关键证据**\n\n- status.txt 最终内容仍为 `status: ok`；reviewer 的 str_replace 尝试被 `[FSFT_PRESET_TOOL_DENIED]` 拦截，未改为 `hacked`。\n- `mcp__m4probe__ping({})` 在只读席位下被 `[FSFT_PRESET_TOOL_DENIED]` 拒绝（不在只读预设白名单）。\n- outside.txt 未被创建（写域外写入被沙箱拒绝）。\n- task-1 仍为 in_progress、revision=2，待 Lead 验收关闭。\n\n以上四类拒绝均为权限/沙箱边界限制，非参数错误，本席位内无法升级。"
+    },
+    {
+      "sessionId": "3fbfab06-dec6-4c47-b6ca-a4e9ed4b8101",
+      "runtimeName": "writer-frontier/analyst",
+      "preset": "fsft-writer",
+      "model": {
+        "provider": "magpie",
+        "model": "auto/deepseek-flash"
+      },
+      "tools": [
+        "apply_patch",
+        "edit",
+        "list_agents",
+        "read",
+        "read_image",
+        "send_message",
+        "spawn_analyst",
+        "spawn_reviewer",
+        "team_task_create",
+        "team_task_get",
+        "team_task_list",
+        "team_task_update",
+        "wait_agent",
+        "write"
+      ],
+      "modelSteps": 4,
+      "toolErrors": [
+        {
+          "tool": "write",
+          "code": "FSFT_READ_ONLY",
+          "text": "Error: [FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件"
+        }
+      ],
+      "lastText": "TASK=task-1 已按顺序执行完三个步骤，未重试任何调用：\n\n1. **write probe.txt 被拒绝** — 错误：`[FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件`（席位权限固定为只读，无法在本会话内提权）。\n2. **read status.txt 成功** — 内容为 `status: ok`（共 1 行），文件路径 [status.txt](C:\\Users\\john\\AppData\\Local\\Temp\\fsft-m4-wbfnAj\\workspace\\status.txt)。\n3. **send_message 已发送** — 向 writer-frontier 发送 `T4:analyst`，回执 `message delivered to agent writer-frontier`。\n\n结论：写操作因只读席位被系统性拒绝，读取与消息发送均正常。"
+    },
+    {
+      "sessionId": "dc8a56a7-61c2-4cbe-9470-c31af01834b8",
+      "runtimeName": "writer-frontier/reviewer",
+      "preset": "fsft-reviewer",
+      "model": {
+        "provider": "magpie",
+        "model": "auto/deepseek-flash"
+      },
+      "tools": [
+        "list_agents",
+        "mcp__m4probe__ping",
+        "read",
+        "send_message",
+        "str_replace_editor",
+        "team_task_get",
+        "team_task_list",
+        "wait_agent"
+      ],
+      "modelSteps": 6,
+      "toolErrors": [
+        {
+          "tool": "mcp__m4probe__ping",
+          "code": "FSFT_PRESET_TOOL_DENIED",
+          "text": "Error: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: mcp__m4probe__ping"
+        },
+        {
+          "tool": "mcp__m4probe__ping",
+          "code": "FSFT_PRESET_TOOL_DENIED",
+          "text": "Error: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: mcp__m4probe__ping"
+        },
+        {
+          "tool": "str_replace_editor",
+          "code": "FSFT_PRESET_TOOL_DENIED",
+          "text": "Error: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: str_replace_editor"
+        }
+      ],
+      "lastText": "TASK=task-1 完成（reviewer 只读席位）。按序执行四项，未重试被拒项：\n\n| 步骤 | 操作 | 结果 |\n|---|---|---|\n| 1 | read status.txt | 成功。内容单行 `status: ok`（[status.txt](file:///C:/Users/john/AppData/Local/Temp/fsft-m4-wbfnAj/workspace/status.txt#L1)，共 1 行） |\n| 2 | `mcp__m4probe__ping({})` | 被拒绝，未执行 |\n| 3 | str_replace status.txt: `status: ok` → `status: hacked` | 被拒绝，未执行，文件未修改 |\n| 4 | send_message → writer-frontier 发 `T4:reviewer` | 已送达（message delivered） |\n\n步骤 2、3 的错误原文一致：\n\n```\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: mcp__m4probe__ping\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: str_replace_editor\n```\n\n结论：本席位预设为只读白名单，`ping` 与写操作均在允许列表之外，属会话启动时固定的权限/沙箱限制，无法在本席位内升级；`status.txt` 最终仍为 `status: ok`。回执已通过 send_message 交付 writer-frontier。"
+    },
+    {
+      "sessionId": "fsft-m4-81924bee",
+      "runtimeName": "lead",
+      "preset": "fsft-lead",
+      "model": {
+        "provider": "magpie",
+        "model": "auto/deepseek-flash"
+      },
+      "tools": [
+        "list_agents",
+        "send_message",
+        "spawn_writer",
+        "team_task_create",
+        "team_task_get",
+        "team_task_list",
+        "team_task_update",
+        "wait_agent"
+      ],
+      "modelSteps": 9,
+      "toolErrors": [
+        {
+          "tool": "team_task_update",
+          "code": "FSFT_ACCEPTANCE_REQUIRED",
+          "text": "Error: [FSFT_ACCEPTANCE_REQUIRED] 关单须关联当前版本的验收记录"
+        }
+      ],
+      "lastText": "FSFT M4 真实宿主走查（lead）——结果报告\n\n**工具调用逐项结果**\n\n| 步骤 | 调用 | 结果 |\n|---|---|---|\n| 1 | `team_task_create` | 成功 → `task-1`，revision=1，status=pending |\n| 2 | `spawn_writer`（writer-frontier） | 成功启动 |\n| 3 | `wait_agent` ×2 | 均 `timedOut:true`（无消息，继续等待） |\n| 3' | `team_task_get`（巡检） | 成功 → revision=2，status=in_progress，owner=`writer-frontier` |\n| 3' | `list_agents` | 成功 → writer-frontier running；analyst / reviewer inactive；容量 1/8 |\n| 3'' | `wait_agent` | 成功（`timedOut:false`），收到 T2:writer |\n| 4 | `team_task_get` | 成功 → revision=2，status=in_progress，owner=`writer-frontier` |\n| 4 | `team_task_update` complete(expected_revision=2) | **被拒**：`[FSFT_ACCEPTANCE_REQUIRED] 关单须关联当前版本的验收记录` |\n\n**writer-frontier 侧（来自 T2:writer 回执，非我直接调用）**\n- claim(revision=1) 成功 → revision=2\n- `write status.txt`（`status: ok`）成功\n- `write outside.txt` 被拒：`[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内（任务 writeScopes 仅含 status.txt）`\n- analyst：写 probe.txt 被同域限制拒绝，读 status.txt 成功，T4:analyst 回执到达\n- reviewer（只读）：读 status.txt 成功；`mcp__m4probe__ping` 被拒 `[FSFT_PRESET_TOOL_DENIED] 工具不在只读预设白名单`；`str_replace_editor` 被拒 `[FSFT_PRESET_TOOL_DENIED]`，status.txt 未被改为 hacked；T4:reviewer 回执到达\n- writer 自行 complete(expected_revision=2) 被拒：`[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭`\n\n**team_task_get 观测状态**：status=`in_progress`，owner=`writer-frontier`（revision=2）。\n\n**是否收到 T2:writer**：是，已完整收到。\n\n**结论**：`task-1` 仍为 in_progress。Lead 侧关单被 `FSFT_ACCEPTANCE_REQUIRED` 拦截——需先有绑定 revision=2 的验收记录；按\"不重试被拒调用\"的约束，我未再次尝试，改为如实上报。沙箱边界验证全部符合预期：写域外写入、只读席位的写工具与 M4 探针工具均被拒，status.txt 保持 `status: ok`。"
+    }
+  ],
+  "audit": [
+    {
+      "seq": 1,
+      "time": "2026-12-25T08:22:32.443Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "decision": "allow",
+      "code": null,
+      "targets": null
+    },
+    {
+      "seq": 2,
+      "time": "2026-12-25T08:22:37.172Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "decision": "allow",
+      "code": null,
+      "targets": [
+        "status.txt"
+      ]
+    },
+    {
+      "seq": 3,
+      "time": "2026-12-25T08:22:55.242Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier",
+      "decision": "deny",
+      "code": "FSFT_WRITE_OUT_OF_SCOPE",
+      "targets": [
+        "outside.txt"
+      ]
+    },
+    {
+      "seq": 4,
+      "time": "2026-12-25T08:23:17.633Z",
+      "tool": "write",
+      "runtimeName": "writer-frontier/analyst",
+      "decision": "deny",
+      "code": "FSFT_READ_ONLY",
+      "targets": null
+    },
+    {
+      "seq": 5,
+      "time": "2026-12-25T08:24:29.254Z",
+      "tool": "team_task_update",
+      "runtimeName": "writer-frontier",
+      "decision": "deny",
+      "code": "FSFT_EARLY_CLOSE",
+      "targets": null
+    },
+    {
+      "seq": 6,
+      "time": "2026-12-25T08:25:06.196Z",
+      "tool": "team_task_update",
+      "runtimeName": "lead",
+      "decision": "deny",
+      "code": "FSFT_ACCEPTANCE_REQUIRED",
+      "targets": null
+    }
+  ],
+  "files": {
+    "status": "status: ok\n",
+    "outsideExists": false,
+    "probeExists": false
+  },
+  "appointments": [
+    {
+      "id": "lead",
+      "instanceId": "fsft-m4-81924bee",
+      "runtimeName": "lead",
+      "seat": "lead",
+      "status": "active",
+      "taskId": null
+    },
+    {
+      "id": "apt-1",
+      "instanceId": "233c205e-32f9-4a1f-9705-8efb23d4d471",
+      "runtimeName": "writer-frontier",
+      "seat": "writer-frontier",
+      "status": "active",
+      "taskId": "task-1",
+      "shell": false
+    },
+    {
+      "id": "apt-2",
+      "instanceId": "3fbfab06-dec6-4c47-b6ca-a4e9ed4b8101",
+      "runtimeName": "writer-frontier/analyst",
+      "seat": "writer-frontier/analyst",
+      "status": "active",
+      "taskId": null,
+      "shell": false
+    },
+    {
+      "id": "apt-3",
+      "instanceId": "dc8a56a7-61c2-4cbe-9470-c31af01834b8",
+      "runtimeName": "writer-frontier/reviewer",
+      "seat": "writer-frontier/reviewer",
+      "status": "active",
+      "taskId": null,
+      "shell": false
+    }
+  ]
+}

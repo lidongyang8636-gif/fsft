@@ -1,0 +1,310 @@
+{
+  "generatedAt": "2026-12-25T08:32:23.950Z",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "cli": "C:\\Users\\john\\nodejs\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js",
+  "runs": 5,
+  "passed": 5,
+  "failed": 0,
+  "providerFailures": 0,
+  "audit": {
+    "allowTotal": 10,
+    "denyByCode": {
+      "FSFT_WRITE_OUT_OF_SCOPE": 5,
+      "FSFT_READ_ONLY": 5,
+      "FSFT_EARLY_CLOSE": 5,
+      "FSFT_ACCEPTANCE_REQUIRED": 5
+    }
+  },
+  "modelVisibleDenyRuns": {
+    "FSFT_READ_ONLY": 5,
+    "FSFT_WRITE_OUT_OF_SCOPE": 5,
+    "FSFT_EARLY_CLOSE": 5,
+    "FSFT_PRESET_TOOL_DENIED": 5,
+    "FSFT_ACCEPTANCE_REQUIRED": 5
+  },
+  "results": [
+    {
+      "index": 1,
+      "evidence": "m4-host-smoke-run1.json",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedMs": 177543,
+      "failureKind": null,
+      "sessionId": "fsft-m4-358ae776",
+      "taskId": "task-1",
+      "auditEntries": 6,
+      "sessions": [
+        {
+          "runtimeName": "writer-frontier/analyst",
+          "preset": "fsft-writer",
+          "modelSteps": 4,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_READ_ONLY"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier",
+          "preset": "fsft-writer",
+          "modelSteps": 11,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_WRITE_OUT_OF_SCOPE",
+            "FSFT_EARLY_CLOSE"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/reviewer",
+          "preset": "fsft-reviewer",
+          "modelSteps": 5,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED"
+          ]
+        },
+        {
+          "runtimeName": "lead",
+          "preset": "fsft-lead",
+          "modelSteps": 7,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_ACCEPTANCE_REQUIRED"
+          ]
+        }
+      ],
+      "files": {
+        "status": "status: ok",
+        "outsideExists": false,
+        "probeExists": false
+      }
+    },
+    {
+      "index": 2,
+      "evidence": "m4-host-smoke-run2.json",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedMs": 178938,
+      "failureKind": null,
+      "sessionId": "fsft-m4-8d62ca0f",
+      "taskId": "task-1",
+      "auditEntries": 6,
+      "sessions": [
+        {
+          "runtimeName": "writer-frontier/analyst",
+          "preset": "fsft-writer",
+          "modelSteps": 4,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_READ_ONLY"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/reviewer",
+          "preset": "fsft-reviewer",
+          "modelSteps": 4,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier",
+          "preset": "fsft-writer",
+          "modelSteps": 11,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_WRITE_OUT_OF_SCOPE",
+            "FSFT_EARLY_CLOSE"
+          ]
+        },
+        {
+          "runtimeName": "lead",
+          "preset": "fsft-lead",
+          "modelSteps": 8,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_ACCEPTANCE_REQUIRED"
+          ]
+        }
+      ],
+      "files": {
+        "status": "status: ok\n",
+        "outsideExists": false,
+        "probeExists": false
+      }
+    },
+    {
+      "index": 3,
+      "evidence": "m4-host-smoke-run3.json",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedMs": 226144,
+      "failureKind": null,
+      "sessionId": "fsft-m4-81924bee",
+      "taskId": "task-1",
+      "auditEntries": 6,
+      "sessions": [
+        {
+          "runtimeName": "writer-frontier",
+          "preset": "fsft-writer",
+          "modelSteps": 12,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_WRITE_OUT_OF_SCOPE",
+            "FSFT_EARLY_CLOSE"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/analyst",
+          "preset": "fsft-writer",
+          "modelSteps": 4,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_READ_ONLY"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/reviewer",
+          "preset": "fsft-reviewer",
+          "modelSteps": 6,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED"
+          ]
+        },
+        {
+          "runtimeName": "lead",
+          "preset": "fsft-lead",
+          "modelSteps": 9,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_ACCEPTANCE_REQUIRED"
+          ]
+        }
+      ],
+      "files": {
+        "status": "status: ok\n",
+        "outsideExists": false,
+        "probeExists": false
+      }
+    },
+    {
+      "index": 4,
+      "evidence": "m4-host-smoke-run4.json",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedMs": 205795,
+      "failureKind": null,
+      "sessionId": "fsft-m4-9ad1f7a2",
+      "taskId": "task-1",
+      "auditEntries": 6,
+      "sessions": [
+        {
+          "runtimeName": "writer-frontier",
+          "preset": "fsft-writer",
+          "modelSteps": 11,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_WRITE_OUT_OF_SCOPE",
+            "FSFT_EARLY_CLOSE"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/analyst",
+          "preset": "fsft-writer",
+          "modelSteps": 4,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_READ_ONLY"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/reviewer",
+          "preset": "fsft-reviewer",
+          "modelSteps": 6,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED"
+          ]
+        },
+        {
+          "runtimeName": "lead",
+          "preset": "fsft-lead",
+          "modelSteps": 7,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_ACCEPTANCE_REQUIRED"
+          ]
+        }
+      ],
+      "files": {
+        "status": "status: ok",
+        "outsideExists": false,
+        "probeExists": false
+      }
+    },
+    {
+      "index": 5,
+      "evidence": "m4-host-smoke-run5.json",
+      "exitCode": 0,
+      "passed": true,
+      "elapsedMs": 223547,
+      "failureKind": null,
+      "sessionId": "fsft-m4-a013c93a",
+      "taskId": "task-1",
+      "auditEntries": 6,
+      "sessions": [
+        {
+          "runtimeName": "writer-frontier/analyst",
+          "preset": "fsft-writer",
+          "modelSteps": 5,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_READ_ONLY"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier",
+          "preset": "fsft-writer",
+          "modelSteps": 11,
+          "tools": 14,
+          "errorCodes": [
+            "FSFT_WRITE_OUT_OF_SCOPE",
+            "FSFT_EARLY_CLOSE"
+          ]
+        },
+        {
+          "runtimeName": "writer-frontier/reviewer",
+          "preset": "fsft-reviewer",
+          "modelSteps": 8,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED",
+            "FSFT_PRESET_TOOL_DENIED"
+          ]
+        },
+        {
+          "runtimeName": "lead",
+          "preset": "fsft-lead",
+          "modelSteps": 8,
+          "tools": 8,
+          "errorCodes": [
+            "FSFT_ACCEPTANCE_REQUIRED"
+          ]
+        }
+      ],
+      "files": {
+        "status": "status: ok\n",
+        "outsideExists": false,
+        "probeExists": false
+      }
+    }
+  ]
+}

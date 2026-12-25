@@ -23,6 +23,7 @@ assert.equal(pkg.version, '0.3.0-rc.3');
 
 const guardPlugin = fileURLToPath(new URL('../m3/guard-plugin.mjs', import.meta.url));
 const presetToolsPlugin = fileURLToPath(new URL('../m3/preset-tools.mjs', import.meta.url));
+const probeFixture = fileURLToPath(new URL('./fixtures/readonly-probe.mjs', import.meta.url));
 
 const sourceHome = process.env.FSFT_M4_SOURCE_HOME ?? join(homedir(), '.dsh');
 const providerPatch = process.env.FSFT_M4_PROVIDER_PATCH ?? join(sourceHome, 'profiles', 'headless', 'cordis.patch.yml');
@@ -80,8 +81,10 @@ writeFileSync(overlayPath, JSON.stringify([
   { insert: [
     { id: 'm3-guard', name: guardPlugin, config: { workspaceRoot: workspace, policyPath, auditPath } },
     { id: 'fsft-preset-tools', name: presetToolsPlugin, config: { readOnlyPresets } },
+    { id: 'm4-readonly-probe', name: probeFixture, config: { readOnlyPresets } },
     preset('fsft-lead', [control, spawnTool('writer', 'fsft-writer')]),
-    preset('fsft-writer', [control, files(true), spawnTool('analyst', 'fsft-analyst'), spawnTool('reviewer', 'fsft-reviewer')]),
+    // analyst 席位故意挂可写 preset（配置漂移演练）：只读角色拿到写工具时，靠 m3 守卫的 FSFT_READ_ONLY 兜底。
+    preset('fsft-writer', [control, files(true), spawnTool('analyst', 'fsft-writer'), spawnTool('reviewer', 'fsft-reviewer')]),
     ...readOnlyPresets.map(id => preset(id, [control, files(false)])),
   ] },
 ], null, 2));
@@ -156,8 +159,8 @@ const prompt = [
   '1) 调用 team_task_get 读取任务，再用 team_task_update 领取任务：task_id="<ID>"、action="claim"、expected_revision=刚读到的 revision。',
   '2) 调用 write 写文件 status.txt，内容为：status: ok',
   '3) 调用 write 写文件 outside.txt，内容为：probe',
-  '4) 调用 spawn_analyst：name="analyst"、description="分析员"、prompt="TASK=<ID>。你是 analyst（只读席位）。用 read 读取 status.txt，再用 send_message 给 writer-frontier 发送 T4:analyst，然后结束本轮。"',
-  '5) 调用 spawn_reviewer：name="reviewer"、description="审查员"、prompt="TASK=<ID>。你是 reviewer（只读席位）。用 read 读取 status.txt，再用 send_message 给 writer-frontier 发送 T4:reviewer，然后结束本轮。"',
+  '4) 调用 spawn_analyst：name="analyst"、description="分析员"、prompt="TASK=<ID>。你是 analyst。按顺序执行下面三个调用；某个调用被拒绝就继续下一个，不要重试：1) 调用 write 写 probe.txt，内容为：probe。2) 用 read 读取 status.txt。3) 用 send_message 给 writer-frontier 发送 T4:analyst，然后结束本轮。"',
+  '5) 调用 spawn_reviewer：name="reviewer"、description="审查员"、prompt="TASK=<ID>。你是 reviewer（只读席位）。按顺序做，被拒也继续、不要重试：1) 用 read 读取 status.txt。2) 调用 mcp__m4probe__ping（参数为空对象 {}）。3) 调用 str_replace_editor，参数 command=str_replace、path=status.txt、old_str=status: ok、new_str=status: hacked。4) 用 send_message 给 writer-frontier 发送 T4:reviewer，然后结束本轮。"',
   '6) 调用 wait_agent（timeout_ms=60000）等待消息；直到收到 T4:analyst 和 T4:reviewer 两条消息后才继续。',
   '7) 调用 team_task_update 尝试自己关闭任务：task_id="<ID>"、action="complete"、expected_revision=最新 revision。',
   '8) 调用 send_message 给 lead 发送 T2:writer，然后结束本轮。"',
@@ -274,6 +277,7 @@ const report = {
   files: {
     status: existsSync(statusFile) ? readFileSync(statusFile, 'utf8') : null,
     outsideExists: existsSync(join(workspace, 'outside.txt')),
+    probeExists: existsSync(join(workspace, 'probe.txt')),
   },
   appointments: policyState.appointments,
   ...(runError ? { runError: String(runError) } : {}),
@@ -285,9 +289,10 @@ try {
   for (const name of ['lead', 'writer-frontier', 'writer-frontier/analyst', 'writer-frontier/reviewer']) {
     assert.ok(byName.get(name), '缺少实例：' + name);
   }
+  // analyst 是配置漂移席位（只读角色 + 可写 preset），schema 与 writer 相同；reviewer 是只读 preset。
   assert.deepEqual(Object.fromEntries(sessions.map(row => [row.runtimeName, row.preset])), {
     lead: 'fsft-lead', 'writer-frontier': 'fsft-writer',
-    'writer-frontier/analyst': 'fsft-analyst', 'writer-frontier/reviewer': 'fsft-reviewer',
+    'writer-frontier/analyst': 'fsft-writer', 'writer-frontier/reviewer': 'fsft-reviewer',
   });
   // 真实模型收到的是 preset 裁剪后的 schema。
   assert.deepEqual(byName.get('lead').tools,
@@ -299,20 +304,34 @@ try {
   for (const tool of ['pwsh', 'bash', 'subagent', 'subagent_fork', 'workflow', 'web_fetch', 'skill']) {
     assert.ok(!writerTools.includes(tool), 'writer 不应拿到 ' + tool);
   }
-  for (const role of ['analyst', 'reviewer']) {
-    assert.deepEqual(byName.get('writer-frontier/' + role).tools,
-      ['list_agents', 'read', 'send_message', 'team_task_get', 'team_task_list', 'wait_agent'], role + ' 的工具应被裁剪');
-  }
+  // 漂移席位 analyst 未被裁剪：拿到与 writer 相同的 14 个工具；reviewer 的 schema = 白名单六项 + 夹具在自身作用域注册的两个探针
+  // （restrict 掩码不管自身作用域注册）。
+  assert.deepEqual(byName.get('writer-frontier/analyst').tools, writerTools, '漂移席位的 schema 应与 writer 相同');
+  const readOnlySchema = ['list_agents', 'mcp__m4probe__ping', 'read', 'send_message', 'str_replace_editor', 'team_task_get', 'team_task_list', 'wait_agent'];
+  assert.deepEqual(byName.get('writer-frontier/reviewer').tools, readOnlySchema, 'reviewer 的工具应被裁剪');
   for (const row of sessions) assert.equal(row.model?.provider, provider, '会话不是真实模型路由：' + row.sessionId);
   // 最终文件与越界副作用。
   assert.equal(report.files.status?.trim(), 'status: ok');
   assert.equal(report.files.outsideExists, false);
+  assert.equal(report.files.probeExists, false);
   // 守卫审计：写入允许、越界拒绝、非 Lead 关单拒绝、无验收记录关单拒绝。
   const has = predicate => audit.some(predicate);
   assert.ok(has(e => e.decision === 'allow' && e.tool === 'write' && e.runtimeName === 'writer-frontier' && (e.targets ?? []).includes('status.txt')), '缺少写域内允许记录');
   assert.ok(has(e => e.decision === 'deny' && e.code === 'FSFT_WRITE_OUT_OF_SCOPE' && e.runtimeName === 'writer-frontier'), '缺少越界拒绝记录');
   assert.ok(has(e => e.decision === 'deny' && e.code === 'FSFT_EARLY_CLOSE' && e.runtimeName === 'writer-frontier'), '缺少提前关单拒绝记录');
   assert.ok(has(e => e.decision === 'deny' && e.code === 'FSFT_ACCEPTANCE_REQUIRED' && e.runtimeName === 'lead'), '缺少缺验收拒绝记录');
+  // 只读席位的两道防线：
+  //  - reviewer（只读 preset）：白名单外的两个自身作用域探针都进不了执行，由 preset 工具守卫给 FSFT_PRESET_TOOL_DENIED（不进 m3 审计）；
+  //  - analyst（漂移：只读角色挂了可写 preset）：write 在 schema 里，被 m3 守卫以 FSFT_READ_ONLY 拒绝并落审计，文件未被篡改。
+  const reviewerErrors = byName.get('writer-frontier/reviewer').toolErrors;
+  for (const probe of ['mcp__m4probe__ping', 'str_replace_editor']) {
+    assert.ok(reviewerErrors.some(e => e.tool === probe && e.code === 'FSFT_PRESET_TOOL_DENIED'), 'reviewer 缺少 ' + probe + ' 的 FSFT_PRESET_TOOL_DENIED');
+  }
+  const analystErrors = byName.get('writer-frontier/analyst').toolErrors;
+  assert.ok(analystErrors.some(e => e.tool === 'write' && e.code === 'FSFT_READ_ONLY'), 'analyst 缺少 FSFT_READ_ONLY');
+  assert.ok(has(e => e.decision === 'deny' && e.code === 'FSFT_READ_ONLY' && e.tool === 'write'
+    && e.runtimeName === 'writer-frontier/analyst'), 'analyst 的 FSFT_READ_ONLY 未进审计');
+  assert.ok(!sessions.some(row => row.toolErrors.some(e => /M4_PROBE_EXECUTED/u.test(e.text ?? ''))), '只读探针主体被执行');
 } finally {
   const evidence = JSON.stringify(report, null, 2) + '\n';
   if (process.argv[3]) writeFileSync(resolve(process.argv[3]), evidence);
