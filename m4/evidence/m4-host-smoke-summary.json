@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-25T08:32:23.950Z",
   "node": "v24.22.3",
   "platform": "win32",
-  "cli": "C:\\Users\\john\\nodejs\\node_modules\\@deepseek-ai\\dsh\\lib\\bin.js",
+  "cli": "<DSH_CLI>",
   "runs": 5,
   "passed": 5,
   "failed": 0,

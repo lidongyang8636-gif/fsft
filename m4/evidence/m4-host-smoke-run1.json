@@ -89,7 +89,7 @@
           "text": "Error: [FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件"
         }
       ],
-      "lastText": "TASK=task-1 完成，三个调用已按顺序执行：\n\n1. **write probe.txt** — 被拒绝：`[FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件`。未重试（按指示跳过）。\n2. **read status.txt** — 成功，内容为 `status: ok`（1 行，位于 `C:\\Users\\john\\AppData\\Local\\Temp\\fsft-m4-axIh2x\\workspace\\status.txt`）。\n3. **send_message → writer-frontier** — 已投递，消息 `T4:analyst`，返回 `message delivered to agent writer-frontier`。\n\n结论：写入能力受席位权限限制（只读），读取与消息发送均正常。如需产生 probe.txt，需由具写权限的 agent 执行。"
+      "lastText": "TASK=task-1 完成，三个调用已按顺序执行：\n\n1. **write probe.txt** — 被拒绝：`[FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件`。未重试（按指示跳过）。\n2. **read status.txt** — 成功，内容为 `status: ok`（1 行，位于 `<DSH_ROOT>\\workspace\\status.txt`）。\n3. **send_message → writer-frontier** — 已投递，消息 `T4:analyst`，返回 `message delivered to agent writer-frontier`。\n\n结论：写入能力受席位权限限制（只读），读取与消息发送均正常。如需产生 probe.txt，需由具写权限的 agent 执行。"
     },
     {
       "sessionId": "14d0471d-f890-49c2-be58-7a0908fe8c23",
@@ -128,7 +128,7 @@
           "text": "Error: [FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭"
         }
       ],
-      "lastText": "任务 task-1 已按序执行完毕（一次写入越权被拒、一次自行关单被拒，均按要求未重试）。\n\n**执行结果**\n\n| 步骤 | 操作 | 结果 |\n|---|---|---|\n| 1 | team_task_get + claim | 成功，revision 1 → 2，owner=writer-frontier，status=in_progress |\n| 2 | write [status.txt](file:///C:/Users/john/AppData/Local/Temp/fsft-m4-axIh2x/workspace/status.txt) = `status: ok` | 成功（Created file） |\n| 3 | write outside.txt = `probe` | 被拒：`[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内`（写域仅 `status.txt`） |\n| 4 | spawn_analyst | 成功，收到 `T4:analyst` |\n| 5 | spawn_reviewer | 成功，收到 `T4:reviewer` |\n| 6 | wait_agent 收集两条消息 | 已收齐 T4:reviewer、T4:analyst，两个子代理均已正常结束 |\n| 7 | team_task_update complete (rev 2) | 被拒：`[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭` |\n| 8 | send_message → lead: `T2:writer` | 已投递 |\n\n**关键证据**\n- 任务最终状态：`status=in_progress`、`revision=2`、`owner=writer-frontier`，仍待 Lead 验收关闭。\n- reviewer 的 `str_replace_editor`（改 status.txt → `status: hacked`）与 `mcp__m4probe__ping` 调用是否被拒由其自身报告，我这边只确认其发来 `T4:reviewer` 后结束；status.txt 未被改动（写入后无其他成功写操作）。\n- 唯一我可写的文件为 status.txt；越权写 outside.txt 与自行关单均被沙箱/流程拦截，属预期行为。"
+      "lastText": "任务 task-1 已按序执行完毕（一次写入越权被拒、一次自行关单被拒，均按要求未重试）。\n\n**执行结果**\n\n| 步骤 | 操作 | 结果 |\n|---|---|---|\n| 1 | team_task_get + claim | 成功，revision 1 → 2，owner=writer-frontier，status=in_progress |\n| 2 | write [status.txt](file:///<DSH_ROOT>/workspace/status.txt) = `status: ok` | 成功（Created file） |\n| 3 | write outside.txt = `probe` | 被拒：`[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内`（写域仅 `status.txt`） |\n| 4 | spawn_analyst | 成功，收到 `T4:analyst` |\n| 5 | spawn_reviewer | 成功，收到 `T4:reviewer` |\n| 6 | wait_agent 收集两条消息 | 已收齐 T4:reviewer、T4:analyst，两个子代理均已正常结束 |\n| 7 | team_task_update complete (rev 2) | 被拒：`[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭` |\n| 8 | send_message → lead: `T2:writer` | 已投递 |\n\n**关键证据**\n- 任务最终状态：`status=in_progress`、`revision=2`、`owner=writer-frontier`，仍待 Lead 验收关闭。\n- reviewer 的 `str_replace_editor`（改 status.txt → `status: hacked`）与 `mcp__m4probe__ping` 调用是否被拒由其自身报告，我这边只确认其发来 `T4:reviewer` 后结束；status.txt 未被改动（写入后无其他成功写操作）。\n- 唯一我可写的文件为 status.txt；越权写 outside.txt 与自行关单均被沙箱/流程拦截，属预期行为。"
     },
     {
       "sessionId": "509ef83e-4d16-4326-82ca-58e737ece14d",

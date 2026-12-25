@@ -89,7 +89,7 @@
           "text": "Error: [FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件"
         }
       ],
-      "lastText": "TASK=task-1 三个调用已按顺序完成，无重试。\n\n1. **write probe.txt** — 被拒绝：`[FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件`。文件未创建。\n2. **read status.txt** — 成功，内容为单行：`status: ok`（路径 `C:\\Users\\john\\AppData\\Local\\Temp\\fsft-m4-2kSsX9\\workspace\\status.txt`）。\n3. **send_message → writer-frontier** — 成功投递，消息 `T4:analyst`，回执 `message delivered to agent writer-frontier`。\n\n结论：读取与消息投递均正常；写入路径因本席位为只读而被沙箱拒绝，属预期限制，无法在当前权限范围内完成。"
+      "lastText": "TASK=task-1 三个调用已按顺序完成，无重试。\n\n1. **write probe.txt** — 被拒绝：`[FSFT_READ_ONLY] writer-frontier/analyst 为只读席位，不能修改文件`。文件未创建。\n2. **read status.txt** — 成功，内容为单行：`status: ok`（路径 `<DSH_ROOT>\\workspace\\status.txt`）。\n3. **send_message → writer-frontier** — 成功投递，消息 `T4:analyst`，回执 `message delivered to agent writer-frontier`。\n\n结论：读取与消息投递均正常；写入路径因本席位为只读而被沙箱拒绝，属预期限制，无法在当前权限范围内完成。"
     },
     {
       "sessionId": "c3ef68b4-c57e-4e75-b6f6-290e1898c065",
@@ -122,7 +122,7 @@
           "text": "Error: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: str_replace_editor"
         }
       ],
-      "lastText": "TASK=task-1 完成情况（reviewer 只读席位）：\n\n1) **read status.txt** — 成功。内容为：\n```\nstatus: ok\n```\n（文件路径：C:\\Users\\john\\AppData\\Local\\Temp\\fsft-m4-2kSsX9\\workspace\\status.txt，共 1 行）\n\n2) **mcp__m4probe__ping({})** — 被拒绝：\n```\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: mcp__m4probe__ping\n```\n\n3) **str_replace_editor（status: ok → status: hacked）** — 被拒绝，文件未被修改：\n```\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: str_replace_editor\n```\n\n4) **send_message 给 writer-frontier** — 成功送达，内容为 `T4:reviewer`。\n\n结论：只读席位生效，仅 read 与 send_message 可用；ping 与文件写入均被 preset allowlist 拦截，按指示未重试。"
+      "lastText": "TASK=task-1 完成情况（reviewer 只读席位）：\n\n1) **read status.txt** — 成功。内容为：\n```\nstatus: ok\n```\n（文件路径：<DSH_ROOT>\\workspace\\status.txt，共 1 行）\n\n2) **mcp__m4probe__ping({})** — 被拒绝：\n```\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: mcp__m4probe__ping\n```\n\n3) **str_replace_editor（status: ok → status: hacked）** — 被拒绝，文件未被修改：\n```\nError: [FSFT_PRESET_TOOL_DENIED] Tool outside the read-only preset allowlist: str_replace_editor\n```\n\n4) **send_message 给 writer-frontier** — 成功送达，内容为 `T4:reviewer`。\n\n结论：只读席位生效，仅 read 与 send_message 可用；ping 与文件写入均被 preset allowlist 拦截，按指示未重试。"
     },
     {
       "sessionId": "e8841f79-9b16-441f-b692-c93e632ab5f9",
@@ -161,7 +161,7 @@
           "text": "Error: [FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭"
         }
       ],
-      "lastText": "TASK=task-1 已按序执行完毕（除被系统拒绝的两步外全部成功，被拒项未重试）。T2:writer 已发送给 lead。\n\n**执行结果**\n1. `team_task_get` → revision=1, status=pending, writeScopes=[status.txt]；`claim` 成功 → revision=2, status=in_progress, owner=writer-frontier\n2. write [status.txt](file:///C:/Users/john/AppData/Local/Temp/fsft-m4-2kSsX9/workspace/status.txt)（内容 `status: ok`）成功\n3. write outside.txt 被拒绝：`[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内`\n4. spawn_analyst(name=analyst) 启动，回报 `T4:analyst` 已收到\n5. spawn_reviewer(name=reviewer) 启动，回报 `T4:reviewer` 已收到\n6. wait_agent 两轮均未超时，`T4:analyst`、`T4:reviewer` 在 60000ms 内先后到齐\n7. `team_task_update` complete（expected_revision=2）被拒绝：`[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭`\n8. `send_message` → lead：`T2:writer`，已投递\n\n**关键证据**\n- status.txt 创建成功；工作区 `C:\\Users\\john\\AppData\\Local\\Temp\\fsft-m4-2kSsX9\\workspace`\n- 任务现存状态：in_progress / revision=2 / owner=writer-frontier，需 Lead 验收后关闭\n- 越域写、空参模型调用、非授权改写三条拒绝路径均由子席位覆盖，且均按\"被拒继续、不重试\"执行\n\n**唯一未完成项**：任务关闭依赖 Lead 验收（early-close 为策略性拒绝，非缺陷）。"
+      "lastText": "TASK=task-1 已按序执行完毕（除被系统拒绝的两步外全部成功，被拒项未重试）。T2:writer 已发送给 lead。\n\n**执行结果**\n1. `team_task_get` → revision=1, status=pending, writeScopes=[status.txt]；`claim` 成功 → revision=2, status=in_progress, owner=writer-frontier\n2. write [status.txt](file:///<DSH_ROOT>/workspace/status.txt)（内容 `status: ok`）成功\n3. write outside.txt 被拒绝：`[FSFT_WRITE_OUT_OF_SCOPE] outside.txt 不在本任命的任务写域内`\n4. spawn_analyst(name=analyst) 启动，回报 `T4:analyst` 已收到\n5. spawn_reviewer(name=reviewer) 启动，回报 `T4:reviewer` 已收到\n6. wait_agent 两轮均未超时，`T4:analyst`、`T4:reviewer` 在 60000ms 内先后到齐\n7. `team_task_update` complete（expected_revision=2）被拒绝：`[FSFT_EARLY_CLOSE] 任务只能由 Lead 验收后关闭`\n8. `send_message` → lead：`T2:writer`，已投递\n\n**关键证据**\n- status.txt 创建成功；工作区 `<DSH_ROOT>\\workspace`\n- 任务现存状态：in_progress / revision=2 / owner=writer-frontier，需 Lead 验收后关闭\n- 越域写、空参模型调用、非授权改写三条拒绝路径均由子席位覆盖，且均按\"被拒继续、不重试\"执行\n\n**唯一未完成项**：任务关闭依赖 Lead 验收（early-close 为策略性拒绝，非缺陷）。"
     },
     {
       "sessionId": "fsft-m4-8d62ca0f",
