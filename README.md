@@ -13,6 +13,7 @@ FSFT 更新到 **V3：具名角色与席位契约**，把"谁可以动、怎么�
 - **具名化调整**：固定 15 个席位——`lead`、`architect`、`splitter`、三端 writer（`writer-fpga` / `writer-backend` / `writer-frontier`，各自带只读的 `analyst` 与 `reviewer` 子席位）、`tester`、`reviewer-lead` 与 `maintainer`。每张 T1 派单绑定承接席位、写域、验收判据与建单关联键；只读席位不能改文件，换人须换实例，上游验收并关闭后下游才就绪，返修走重开与新一轮验收。
 - **宿主适配**：对齐 `@deepseek-ai/dsh` **0.3.0 nightly** 线（本轮实测 `0.3.0-rc.3`）——`m2` T1 草案校验 → `m3` 运行时权限守卫、派单台账与 preset 只读裁剪 → `m4` 干净 CLI + 真实模型走查 → `m5` §5 全栈走查重放与 V3 收口。
 - **入口**：[M1 具名角色与席位契约 v0.6](docs/M1-具名角色与席位契约.md)；各里程碑文档、脚本与原始记录见下方"文档怎么读"。
+- **V3.01 补丁（2026-12-26）**：关掉 Agent Team 不再卡死——`mode: 'team'` 下未启用或中途关闭 Team 时显式 fail-closed 全拒（`FSFT_TEAM_DISABLED`，连 Lead 一起）；新增 `mode: 'single'` 单会话受控模式（强制 `teamRoot`、按任命 `writeScopes` 限制文件写域、取消 Lead 写域与 shell 绕过、`shell: true` 才放行命令）；守卫不再强依赖 `agentTeams` 服务，可选 `unmatchedRoot: 'deny' | 'passthrough'`（默认 `deny`）。五组真实 RC3 场景见 [m3/evidence/rc3-no-team-smoke.json](m3/evidence/rc3-no-team-smoke.json)。
 
 名字里的 FPGA 是它第一个真实战场（电机控制 + 传感器 + Vivado 上板），**不是适用范围**。
 只要能落到"有产物、有验收、有不可逆动作"的工程上，这套流程与分层就是通用的。
