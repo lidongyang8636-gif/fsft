@@ -3,7 +3,7 @@ import registry from '../m2/roles.json' with { type: 'json' };
 import { authorize, ERROR_NAME, isManagedTool } from './guard-core.mjs';
 
 export const name = 'fsft-m3-guard';
-export const inject = ['tools', 'subagents', 'agentTeams'];
+export const inject = ['tools', 'subagents'];
 
 function auditArguments(tool, args) {
   if (args === null || typeof args !== 'object') return {};
@@ -47,17 +47,40 @@ export function apply(ctx, config = {}) {
       throw new Error('fsft-m3-guard: config.' + key + ' must be a non-empty path');
     }
   }
+  const unmatchedRoot = config.unmatchedRoot ?? 'deny';
+  if (unmatchedRoot !== 'deny' && unmatchedRoot !== 'passthrough') {
+    throw new Error('fsft-m3-guard: config.unmatchedRoot must be "deny" or "passthrough"');
+  }
   let sequence = 0;
   ctx.tools.guard((exec) => {
     if (!isManagedTool(exec.name)) return undefined;
+    if (exec.name === 'str_replace_editor' && exec.arguments !== null
+      && typeof exec.arguments === 'object' && exec.arguments.command === 'view') {
+      return undefined;
+    }
     let runtimeName;
     let teamRoot;
     if (exec.agent !== undefined) {
       try {
         runtimeName = ctx.subagents.namesOf(exec.agent).self;
-        teamRoot = ctx.subagents.rootOf(exec.agent).id;
       } catch {
         runtimeName = undefined;
+      }
+      try {
+        teamRoot = ctx.subagents.rootOf(exec.agent).id;
+      } catch {
+        teamRoot = undefined;
+      }
+    }
+    const agentTeams = ctx.get('agentTeams');
+    let teamEnabled = false;
+    let teamStatusError;
+    if (agentTeams !== undefined && exec.agent !== undefined) {
+      try {
+        teamEnabled = agentTeams.isEnabled(exec.agent) === true;
+      } catch (error) {
+        teamEnabled = false;
+        teamStatusError = error instanceof Error ? error.message : String(error);
       }
     }
     let policy;
@@ -66,6 +89,42 @@ export function apply(ctx, config = {}) {
       policy = JSON.parse(readFileSync(config.policyPath, 'utf8').replace(/^\uFEFF/u, ''));
     } catch (error) {
       policyError = error instanceof Error ? error.message : String(error);
+    }
+    const policyMode = policyError === undefined
+      ? (policy?.mode === undefined ? 'team' : policy.mode)
+      : null;
+    if (policyError === undefined
+      && unmatchedRoot === 'passthrough'
+      && policy !== null && typeof policy === 'object' && !Array.isArray(policy)
+      && policy.version === 1 && Array.isArray(policy.appointments)
+      && (policyMode === 'team' || policyMode === 'single')
+      && typeof policy.teamRoot === 'string' && policy.teamRoot.length > 0
+      && typeof teamRoot === 'string' && teamRoot.length > 0
+      && teamRoot !== policy.teamRoot
+      && typeof exec.agent?.id === 'string'
+      && !policy.appointments.some(item => item?.instanceId === exec.agent.id)) {
+      const entry = {
+        seq: ++sequence,
+        time: new Date().toISOString(),
+        tool: exec.name,
+        mode: policyMode,
+        teamEnabled,
+        runtimeName: runtimeName ?? null,
+        instanceId: exec.agent.id,
+        teamRoot,
+        policyTeamRoot: policy.teamRoot,
+        args: auditArguments(exec.name, exec.arguments),
+        decision: 'passthrough',
+        reason: 'unmatched-root',
+        ...(teamStatusError === undefined ? {} : { teamStatusError }),
+      };
+      try {
+        appendFileSync(config.auditPath, JSON.stringify(entry) + '\n');
+      } catch (error) {
+        return denial('[FSFT_AUDIT_UNAVAILABLE] 审计记录写入失败：'
+          + (error instanceof Error ? error.message : String(error)), 'FSFT_AUDIT_UNAVAILABLE');
+      }
+      return undefined;
     }
     let decision;
     if (policyError !== undefined) {
@@ -78,9 +137,10 @@ export function apply(ctx, config = {}) {
       };
     } else {
       let tasks = new Map();
-      if (exec.agent !== undefined) {
+      let tasksError;
+      if (policyMode === 'team' && teamEnabled && exec.agent !== undefined) {
         try {
-          tasks = new Map(ctx.agentTeams.listTasks(exec.agent).map(task => [task.id, {
+          tasks = new Map(agentTeams.listTasks(exec.agent).map(task => [task.id, {
             id: task.id,
             subject: task.subject,
             description: task.description,
@@ -91,8 +151,9 @@ export function apply(ctx, config = {}) {
             writeScopes: task.writeScopes,
             blockedBy: task.blockedBy,
           }]));
-        } catch {
+        } catch (error) {
           tasks = new Map();
+          tasksError = error instanceof Error ? error.message : String(error);
         }
       }
       decision = authorize({
@@ -105,6 +166,8 @@ export function apply(ctx, config = {}) {
         tool: exec.name,
         args: exec.arguments,
         tasks,
+        teamEnabled,
+        tasksError,
       });
     }
     if (!decision.managed) return undefined;
@@ -112,10 +175,13 @@ export function apply(ctx, config = {}) {
       seq: ++sequence,
       time: new Date().toISOString(),
       tool: exec.name,
+      mode: decision.mode ?? policyMode,
+      teamEnabled,
       runtimeName: runtimeName ?? null,
       instanceId: exec.agent?.id ?? null,
       args: auditArguments(exec.name, exec.arguments),
       decision: decision.allow ? 'allow' : 'deny',
+      ...(teamStatusError === undefined ? {} : { teamStatusError }),
       ...(decision.allow ? {} : { code: decision.code, reason: decision.reason }),
       ...(decision.appointmentId === undefined ? {} : {
         appointmentId: decision.appointmentId,

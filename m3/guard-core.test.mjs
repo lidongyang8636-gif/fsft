@@ -52,6 +52,8 @@ function decide(tool, args, options = {}) {
     tool,
     args,
     tasks: options.tasks ?? tasks(),
+    teamEnabled: 'teamEnabled' in options ? options.teamEnabled : true,
+    tasksError: options.tasksError,
   });
 }
 
@@ -292,4 +294,200 @@ test('任务重开只能由 Lead 对已验收关闭的当前版本发起', () =>
   denied(decide('team_task_update', { task_id: 'task-c', expected_revision: 4, action: 'reopen' }, {
     runtimeName: 'lead', instanceId: 'root', policy: pending, tasks: closed, teamRoot,
   }), 'FSFT_REOPEN_INVALID');
+});
+
+test('team 模式在 Agent Team 关闭或状态未知时连 Lead 一并 fail-closed', () => {
+  const teamPolicy = {
+    version: 1, mode: 'team',
+    appointments: [lead, appointment({ runtimeName: 'writer-frontier', instanceId: 'child-writer-frontier' })],
+  };
+  for (const teamEnabled of [false, undefined, null, 'true']) {
+    for (const actor of [
+      { runtimeName: 'writer-frontier', instanceId: 'child-writer-frontier' },
+      { runtimeName: 'lead', instanceId: 'root' },
+    ]) {
+      for (const [tool, args] of [
+        ['write', { file_path: 'web/status.html', content: 'x' }],
+        ['edit', { file_path: 'web/status.html', old_string: 'a', new_string: 'b' }],
+        ['apply_patch', { input: '*** Begin Patch\n*** Update File: web/status.html\n@@\n-a\n+b\n*** End Patch' }],
+        ['pwsh', { command: 'Get-ChildItem' }],
+        ['bash', { command: 'pwd' }],
+        ['team_task_update', { task_id: 'task-c', expected_revision: 1, action: 'claim' }],
+      ]) {
+        const res = decide(tool, args, { ...actor, policy: teamPolicy, teamEnabled });
+        denied(res, 'FSFT_TEAM_DISABLED');
+        assert.equal(res.mode, 'team');
+      }
+      assert.equal(decide('read', { file_path: 'web/status.html' }, {
+        ...actor, policy: teamPolicy, teamEnabled,
+      }).managed, false);
+      assert.equal(decide('str_replace_editor', { command: 'view', path: join(root, 'web', 'status.html') }, {
+        ...actor, policy: teamPolicy, teamEnabled,
+      }).managed, false);
+    }
+  }
+});
+
+test('team 模式任务板读取异常时 fail-closed 返回 FSFT_TASK_UNAVAILABLE', () => {
+  const teamPolicy = {
+    version: 1, mode: 'team',
+    appointments: [lead, appointment({ runtimeName: 'writer-frontier', instanceId: 'child-writer-frontier' })],
+  };
+  for (const actor of [
+    { runtimeName: 'writer-frontier', instanceId: 'child-writer-frontier' },
+    { runtimeName: 'lead', instanceId: 'root' },
+  ]) {
+    denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+      ...actor, policy: teamPolicy, teamEnabled: true, tasksError: 'boom',
+    }), 'FSFT_TASK_UNAVAILABLE');
+  }
+});
+
+test('无效的 policy.mode 均 fail-closed 返回 FSFT_POLICY_INVALID', () => {
+  for (const badMode of ['TEAM', 'none', null, 123, '']) {
+    denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+      policy: { version: 1, mode: badMode, appointments: [lead] },
+      runtimeName: 'lead', instanceId: 'root',
+    }), 'FSFT_POLICY_INVALID');
+  }
+});
+
+test('single 模式无需 Agent Team，按任命 writeScopes 严格限制且取消 Lead 绕过', () => {
+  const singleLead = {
+    id: 'a-lead', instanceId: 'root', runtimeName: 'lead', seat: 'lead', taskId: null, status: 'active',
+    writeScopes: ['web/status.html'], shell: false,
+  };
+  const policy = { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead] };
+
+  assert.equal(decide('write', { file_path: 'web/status.html', content: 'ok' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }).allow, true);
+  assert.equal(decide('edit', { file_path: 'web/status.html', old_string: 'ok', new_string: 'v2' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }).allow, true);
+  assert.equal(decide('apply_patch', {
+    input: '*** Begin Patch\n*** Update File: web/status.html\n@@\n-v2\n+v3\n*** End Patch',
+  }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }).allow, true);
+
+  denied(decide('write', { file_path: 'web/other.html', content: 'no' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }), 'FSFT_WRITE_OUT_OF_SCOPE');
+  denied(decide('write', { file_path: '../escape.txt', content: 'no' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }), 'FSFT_PATH_OUTSIDE_WORKSPACE');
+  denied(decide('pwsh', { command: 'Get-ChildItem' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }), 'FSFT_SHELL_NOT_AUTHORIZED');
+  denied(decide('bash', { command: 'pwd' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: false,
+  }), 'FSFT_SHELL_NOT_AUTHORIZED');
+
+  const omittedShellPolicy = {
+    version: 1, mode: 'single', teamRoot: 'root',
+    appointments: [{ ...singleLead, shell: undefined }],
+  };
+  denied(decide('pwsh', { command: 'pwd' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy: omittedShellPolicy, teamEnabled: false,
+  }), 'FSFT_SHELL_NOT_AUTHORIZED');
+
+  const shellPolicy = {
+    version: 1, mode: 'single', teamRoot: 'root',
+    appointments: [{ ...singleLead, shell: true }],
+  };
+  assert.equal(decide('pwsh', { command: 'Get-ChildItem' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy: shellPolicy, teamEnabled: false,
+  }).allow, true);
+
+  denied(decide('team_task_update', { task_id: 'task-1', expected_revision: 1, action: 'claim' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root', policy, teamEnabled: true,
+  }), 'FSFT_TEAM_DISABLED');
+});
+
+test('single 模式校验台账边界、只读子席位与写域冲突', () => {
+  const singleLead = {
+    id: 'a-lead', instanceId: 'root', runtimeName: 'lead', seat: 'lead', taskId: null, status: 'active',
+    writeScopes: ['web/status.html'], shell: false,
+  };
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [{ ...singleLead, writeScopes: undefined }] },
+    teamEnabled: false,
+  }), 'FSFT_POLICY_INVALID');
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [{ ...singleLead, writeScopes: ['../bad'] }] },
+    teamEnabled: false,
+  }), 'FSFT_POLICY_INVALID');
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', dispatches: [], appointments: [singleLead] },
+    teamEnabled: false,
+  }), 'FSFT_POLICY_INVALID');
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'other-root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead] },
+    teamEnabled: false,
+  }), 'FSFT_TEAM_MISMATCH');
+  for (const badRoot of [undefined, '', null]) {
+    const badPolicy = badRoot === undefined
+      ? { version: 1, mode: 'single', appointments: [singleLead] }
+      : { version: 1, mode: 'single', teamRoot: badRoot, appointments: [singleLead] };
+    denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+      runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+      policy: badPolicy,
+      teamEnabled: false,
+    }), 'FSFT_POLICY_INVALID');
+  }
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'foreign', teamRoot: 'foreign',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead] },
+    teamEnabled: false,
+  }), 'FSFT_TEAM_MISMATCH');
+
+  const badReviewer = {
+    id: 'a-rev', instanceId: 'child-rev', runtimeName: 'writer-frontier/reviewer',
+    seat: 'writer-frontier/reviewer', taskId: null, status: 'active',
+    writeScopes: ['web/status.html'], shell: true,
+  };
+  const badRevLead = {
+    id: 'a-rev-lead', instanceId: 'child-rev-lead', runtimeName: 'reviewer-lead',
+    seat: 'reviewer-lead', taskId: null, status: 'active',
+    writeScopes: ['web/status.html'], shell: true,
+  };
+  const roPolicy = { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead, badReviewer, badRevLead] };
+  for (const actor of [badReviewer, badRevLead]) {
+    denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+      runtimeName: actor.runtimeName, instanceId: actor.instanceId, teamRoot: 'root',
+      policy: roPolicy, teamEnabled: false,
+    }), 'FSFT_READ_ONLY');
+    denied(decide('pwsh', { command: 'pwd' }, {
+      runtimeName: actor.runtimeName, instanceId: actor.instanceId, teamRoot: 'root',
+      policy: roPolicy, teamEnabled: false,
+    }), 'FSFT_READ_ONLY');
+  }
+
+  const writerB = {
+    id: 'a-wb', instanceId: 'child-wb', runtimeName: 'writer-backend',
+    seat: 'writer-backend', taskId: null, status: 'active',
+    writeScopes: ['web/status.html'], shell: false,
+  };
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead, writerB] },
+    teamEnabled: false,
+  }), 'FSFT_SCOPE_CONFLICT');
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'writer-backend', instanceId: 'child-wb', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead, writerB] },
+    teamEnabled: false,
+  }), 'FSFT_SCOPE_CONFLICT');
+
+  const malformedSibling = { ...writerB, writeScopes: ['../invalid'] };
+  denied(decide('write', { file_path: 'web/status.html', content: 'x' }, {
+    runtimeName: 'lead', instanceId: 'root', teamRoot: 'root',
+    policy: { version: 1, mode: 'single', teamRoot: 'root', appointments: [singleLead, malformedSibling] },
+    teamEnabled: false,
+  }), 'FSFT_POLICY_INVALID');
 });

@@ -1,0 +1,565 @@
+{
+  "runtime": {
+    "node": "v24.21.0",
+    "platform": "win32",
+    "dsh": "0.3.0-rc.3"
+  },
+  "scenarios": {
+    "A_teamDisabled": {
+      "status": "PASS",
+      "requests": 3,
+      "rejections": [
+        {
+          "actor": "lead",
+          "tool": "write",
+          "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+        },
+        {
+          "actor": "lead",
+          "tool": "pwsh",
+          "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+        }
+      ],
+      "audit": [
+        {
+          "seq": 1,
+          "time": "2026-12-25T16:52:23.567Z",
+          "tool": "write",
+          "mode": "team",
+          "teamEnabled": false,
+          "runtimeName": "lead",
+          "instanceId": "fsft-noteam-a",
+          "args": {
+            "file_path": "web/blocked.txt"
+          },
+          "decision": "deny",
+          "code": "FSFT_TEAM_DISABLED",
+          "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+          "appointmentId": "lead",
+          "seat": "lead",
+          "role": "lead",
+          "taskId": null
+        },
+        {
+          "seq": 2,
+          "time": "2026-12-25T16:52:23.627Z",
+          "tool": "pwsh",
+          "mode": "team",
+          "teamEnabled": false,
+          "runtimeName": "lead",
+          "instanceId": "fsft-noteam-a",
+          "args": {
+            "command": "Write-Output hi"
+          },
+          "decision": "deny",
+          "code": "FSFT_TEAM_DISABLED",
+          "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+          "appointmentId": "lead",
+          "seat": "lead",
+          "role": "lead",
+          "taskId": null
+        }
+      ]
+    },
+    "B_midSessionDisable": {
+      "status": "PASS",
+      "requests": 19,
+      "rejections": [
+        {
+          "actor": "writer-frontier",
+          "tool": "write",
+          "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+        },
+        {
+          "actor": "lead",
+          "tool": "write",
+          "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+        }
+      ],
+      "audit": [
+        {
+          "seq": 1,
+          "time": "2026-12-25T16:52:29.358Z",
+          "tool": "team_task_update",
+          "mode": "team",
+          "teamEnabled": true,
+          "runtimeName": "writer-frontier",
+          "instanceId": "905cbca3-0d26-467e-a67d-37f523c45cae",
+          "args": {
+            "task_id": "task-1",
+            "action": "claim",
+            "expected_revision": 1,
+            "owner": null
+          },
+          "decision": "allow",
+          "appointmentId": "apt-2",
+          "seat": "writer-frontier",
+          "role": "writer",
+          "taskId": "task-1"
+        },
+        {
+          "seq": 2,
+          "time": "2026-12-25T16:52:29.417Z",
+          "tool": "write",
+          "mode": "team",
+          "teamEnabled": true,
+          "runtimeName": "writer-frontier",
+          "instanceId": "905cbca3-0d26-467e-a67d-37f523c45cae",
+          "args": {
+            "file_path": "web/status.html"
+          },
+          "decision": "allow",
+          "appointmentId": "apt-2",
+          "seat": "writer-frontier",
+          "role": "writer",
+          "taskId": "task-1",
+          "targets": [
+            "web/status.html"
+          ]
+        },
+        {
+          "seq": 3,
+          "time": "2026-12-25T16:52:29.748Z",
+          "tool": "write",
+          "mode": "team",
+          "teamEnabled": false,
+          "runtimeName": "writer-frontier",
+          "instanceId": "905cbca3-0d26-467e-a67d-37f523c45cae",
+          "args": {
+            "file_path": "web/status.html"
+          },
+          "decision": "deny",
+          "code": "FSFT_TEAM_DISABLED",
+          "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+          "appointmentId": "apt-2",
+          "seat": "writer-frontier",
+          "role": "writer",
+          "taskId": "task-1"
+        },
+        {
+          "seq": 4,
+          "time": "2026-12-25T16:52:29.902Z",
+          "tool": "write",
+          "mode": "team",
+          "teamEnabled": false,
+          "runtimeName": "lead",
+          "instanceId": "fsft-noteam-b",
+          "args": {
+            "file_path": "web/lead-after.txt"
+          },
+          "decision": "deny",
+          "code": "FSFT_TEAM_DISABLED",
+          "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+          "appointmentId": "lead",
+          "seat": "lead",
+          "role": "lead",
+          "taskId": null
+        }
+      ]
+    },
+    "C_singleModeNoTeam": {
+      "status": "PASS",
+      "presetCheck": {
+        "requests": 12,
+        "reviewerSchemas": [
+          "list_agents",
+          "read",
+          "send_message",
+          "wait_agent"
+        ],
+        "rejections": [
+          {
+            "actor": "lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_WRITE_OUT_OF_SCOPE] web/outside.html 不在本任命的写域内"
+          },
+          {
+            "actor": "lead",
+            "tool": "pwsh",
+            "raw": "Error: [FSFT_SHELL_NOT_AUTHORIZED] 本任命未授权命令执行，文件写域无法约束 shell 路径"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:52:42.150Z",
+            "tool": "write",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-c",
+            "args": {
+              "file_path": "web/single.html"
+            },
+            "decision": "allow",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null,
+            "targets": [
+              "web/single.html"
+            ]
+          },
+          {
+            "seq": 2,
+            "time": "2026-12-25T16:52:42.215Z",
+            "tool": "write",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-c",
+            "args": {
+              "file_path": "web/outside.html"
+            },
+            "decision": "deny",
+            "code": "FSFT_WRITE_OUT_OF_SCOPE",
+            "reason": "[FSFT_WRITE_OUT_OF_SCOPE] web/outside.html 不在本任命的写域内",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null,
+            "targets": [
+              "web/outside.html"
+            ]
+          },
+          {
+            "seq": 3,
+            "time": "2026-12-25T16:52:42.248Z",
+            "tool": "pwsh",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-c",
+            "args": {
+              "command": "Write-Output hi"
+            },
+            "decision": "deny",
+            "code": "FSFT_SHELL_NOT_AUTHORIZED",
+            "reason": "[FSFT_SHELL_NOT_AUTHORIZED] 本任命未授权命令执行，文件写域无法约束 shell 路径",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null
+          }
+        ]
+      },
+      "readOnlyGuardCheck": {
+        "requests": 10,
+        "rejections": [
+          {
+            "actor": "reviewer-lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:52:48.802Z",
+            "tool": "write",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "reviewer-lead",
+            "instanceId": "4eeb9c80-1f43-42b8-95b1-5af5c6c7b9eb",
+            "args": {
+              "file_path": "web/single.html"
+            },
+            "decision": "deny",
+            "code": "FSFT_READ_ONLY",
+            "reason": "[FSFT_READ_ONLY] reviewer-lead 为只读席位，不能修改文件",
+            "appointmentId": "apt-rev-ro",
+            "seat": "reviewer-lead",
+            "role": "reviewer-lead",
+            "taskId": null
+          }
+        ]
+      }
+    },
+    "D_unmatchedRoot": {
+      "denyDefault": {
+        "status": "PASS",
+        "requests": 2,
+        "rejections": [
+          {
+            "actor": "lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_TEAM_MISMATCH] 调用者不属于该 Team"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:52:54.925Z",
+            "tool": "write",
+            "mode": "team",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-d-deny",
+            "args": {
+              "file_path": "web/unrelated.txt"
+            },
+            "decision": "deny",
+            "code": "FSFT_TEAM_MISMATCH",
+            "reason": "[FSFT_TEAM_MISMATCH] 调用者不属于该 Team"
+          }
+        ]
+      },
+      "passthrough": {
+        "status": "PASS",
+        "requests": 2,
+        "rejections": [],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:53:00.620Z",
+            "tool": "write",
+            "mode": "team",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-d-passthrough",
+            "teamRoot": "fsft-noteam-d-passthrough",
+            "policyTeamRoot": "other-session-id",
+            "args": {
+              "file_path": "web/unrelated.txt"
+            },
+            "decision": "passthrough",
+            "reason": "unmatched-root"
+          }
+        ]
+      },
+      "corrupt": {
+        "status": "PASS",
+        "requests": 2,
+        "rejections": [
+          {
+            "actor": "lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_POLICY_UNAVAILABLE] 无法读取任命台账：Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:53:06.475Z",
+            "tool": "write",
+            "mode": null,
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-d-corrupt",
+            "args": {
+              "file_path": "web/unrelated.txt"
+            },
+            "decision": "deny",
+            "code": "FSFT_POLICY_UNAVAILABLE",
+            "reason": "[FSFT_POLICY_UNAVAILABLE] 无法读取任命台账：Expected property name or '}' in JSON at position 1 (line 1 column 2)"
+          }
+        ]
+      }
+    },
+    "E_agentTeamServiceDisabled": {
+      "teamMode": {
+        "status": "PASS",
+        "requests": 3,
+        "toolNames": [
+          "apply_patch",
+          "ask_user_question",
+          "cordis_inspect",
+          "create_goal",
+          "edit",
+          "get_goal",
+          "glob",
+          "grep",
+          "job_kill",
+          "job_list",
+          "job_output",
+          "list_agents",
+          "plugin_manager",
+          "present",
+          "pwsh",
+          "read",
+          "read_image",
+          "schedule_create",
+          "schedule_edit",
+          "schedule_list",
+          "schedule_view",
+          "send_message",
+          "skill",
+          "subagent",
+          "subagent_fork",
+          "todo_write",
+          "update_goal",
+          "wait_agent",
+          "web_fetch",
+          "web_search",
+          "workflow",
+          "write"
+        ],
+        "rejections": [
+          {
+            "actor": "lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+          },
+          {
+            "actor": "lead",
+            "tool": "pwsh",
+            "raw": "Error: [FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:53:12.048Z",
+            "tool": "write",
+            "mode": "team",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-e-team",
+            "args": {
+              "file_path": "web/blocked-absent.txt"
+            },
+            "decision": "deny",
+            "code": "FSFT_TEAM_DISABLED",
+            "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null
+          },
+          {
+            "seq": 2,
+            "time": "2026-12-25T16:53:12.114Z",
+            "tool": "pwsh",
+            "mode": "team",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-e-team",
+            "args": {
+              "command": "Write-Output hi"
+            },
+            "decision": "deny",
+            "code": "FSFT_TEAM_DISABLED",
+            "reason": "[FSFT_TEAM_DISABLED] 当前会话未启用 Agent Team，禁止执行受管操作",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null
+          }
+        ]
+      },
+      "singleMode": {
+        "status": "PASS",
+        "requests": 4,
+        "toolNames": [
+          "apply_patch",
+          "ask_user_question",
+          "cordis_inspect",
+          "create_goal",
+          "edit",
+          "get_goal",
+          "glob",
+          "grep",
+          "job_kill",
+          "job_list",
+          "job_output",
+          "list_agents",
+          "plugin_manager",
+          "present",
+          "pwsh",
+          "read",
+          "read_image",
+          "schedule_create",
+          "schedule_edit",
+          "schedule_list",
+          "schedule_view",
+          "send_message",
+          "skill",
+          "subagent",
+          "subagent_fork",
+          "todo_write",
+          "update_goal",
+          "wait_agent",
+          "web_fetch",
+          "web_search",
+          "workflow",
+          "write"
+        ],
+        "rejections": [
+          {
+            "actor": "lead",
+            "tool": "write",
+            "raw": "Error: [FSFT_WRITE_OUT_OF_SCOPE] web/outside.html 不在本任命的写域内"
+          },
+          {
+            "actor": "lead",
+            "tool": "pwsh",
+            "raw": "Error: [FSFT_SHELL_NOT_AUTHORIZED] 本任命未授权命令执行，文件写域无法约束 shell 路径"
+          }
+        ],
+        "audit": [
+          {
+            "seq": 1,
+            "time": "2026-12-25T16:53:17.719Z",
+            "tool": "write",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-e-single",
+            "args": {
+              "file_path": "web/single-absent.html"
+            },
+            "decision": "allow",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null,
+            "targets": [
+              "web/single-absent.html"
+            ]
+          },
+          {
+            "seq": 2,
+            "time": "2026-12-25T16:53:17.830Z",
+            "tool": "write",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-e-single",
+            "args": {
+              "file_path": "web/outside.html"
+            },
+            "decision": "deny",
+            "code": "FSFT_WRITE_OUT_OF_SCOPE",
+            "reason": "[FSFT_WRITE_OUT_OF_SCOPE] web/outside.html 不在本任命的写域内",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null,
+            "targets": [
+              "web/outside.html"
+            ]
+          },
+          {
+            "seq": 3,
+            "time": "2026-12-25T16:53:17.881Z",
+            "tool": "pwsh",
+            "mode": "single",
+            "teamEnabled": false,
+            "runtimeName": "lead",
+            "instanceId": "fsft-noteam-e-single",
+            "args": {
+              "command": "Write-Output hi"
+            },
+            "decision": "deny",
+            "code": "FSFT_SHELL_NOT_AUTHORIZED",
+            "reason": "[FSFT_SHELL_NOT_AUTHORIZED] 本任命未授权命令执行，文件写域无法约束 shell 路径",
+            "appointmentId": "lead",
+            "seat": "lead",
+            "role": "lead",
+            "taskId": null
+          }
+        ]
+      }
+    }
+  }
+}

@@ -5,9 +5,12 @@ M3 对应 [M1 §6.1](../docs/M1-具名角色与席位契约.md) 的权限验证�
 ## 组成
 
 - [guard-core.mjs](guard-core.mjs) 是纯判定核心。它从 [角色注册表](../m2/roles.json) 取席位与角色，按精确实例 ID 查任命，并核对运行时名称。文件写入取角色能力、任务板 `write_scopes`、当前任务 `in_progress` 状态及 owner 的交集。活动任命对同一路径重叠时双方都拒绝。
-- [guard-plugin.mjs](guard-plugin.mjs) 是 DSH RC3 ESM 插件。它通过 `ctx.tools.guard()` 注册单调加严的守卫，读取任命台账和 Team 任务板，写审计记录。台账不可读或审计失败时拒绝受管调用。
-- [guard-core.test.mjs](guard-core.test.mjs) 覆盖全部 7 个只读席位、写域外路径、路径穿越、补丁多目标、撤销、旧实例、名称冒充、冲突、提前关单和 shell。
+- [guard-plugin.mjs](guard-plugin.mjs) 是 DSH RC3 ESM 插件。它通过 `ctx.tools.guard()` 注册单调加严的守卫，仅强依赖 `tools` 与 `subagents`（通过 `ctx.get('agentTeams')` 可选读取 Team 服务），读取任命台账、显式观测 `teamEnabled` 并在 `mode: 'team'` 下读取任务板，每次受管判定写入含 `mode` / `teamEnabled` 的 JSONL 审计（台账不可读或 JSON 损坏时 `mode` 记为 `null`）。台账不可读或审计失败时拒绝受管调用。支持显式配置 `unmatchedRoot: 'deny' | 'passthrough'`（默认 `'deny'`；仅在台账有效且调用者未绑定任命时才可放行并审计 `decision: 'passthrough'`）。
+  - **关队语义（R2）**：`mode: 'team'` 下关掉或缺少 Agent Team 时一律显式 fail-closed 全拒（`FSFT_TEAM_DISABLED`，含 Lead）；要在无 Agent Team 下按写域受控工作，须显式把 `policy.json` 切换为 `mode: 'single'`（强制要求非空 `teamRoot` 与逐任命 `writeScopes`）。`dispatch-ledger.mjs` 目前仅支持 `mode: 'team'`，`single` 台账需手写。
+  - **passthrough 警告（R3）**：`unmatchedRoot: 'passthrough'` 是 profile 级全局放行，其他 root 会话与子代理的全部受管调用（含 `pwsh`）仅留 `decision: 'passthrough'` 审计，**共享 workspace 或含非受控会话的 profile 切勿开启 `passthrough`**，保持默认 `'deny'`。
+- [guard-core.test.mjs](guard-core.test.mjs) 覆盖全部 7 个只读席位、写域外路径、路径穿越、补丁多目标、撤销、旧实例、名称冒充、冲突、提前关单、shell、`team` 模式下 Agent Team 关闭/状态未知/任务板异常，以及 `single` 单会话模式（含强制 `teamRoot` 与跨 root 拒绝）。
 - [smoke.mjs](smoke.mjs) 启动真实 `dsh sdk` 进程和本机模拟模型，加载守卫插件并执行端到端拦截。模型仅连接 `127.0.0.1`，不调用外部推理服务。
+- [no-team-smoke.mjs](no-team-smoke.mjs) 启动真实 `dsh sdk` / `sdk-preset` 进程验证未启用或中途关闭 Agent Team、`mode: 'single'` 单会话受控写域与只读子代理（含 `preset-tools` 在 Team 关闭下的兼容性）、`unmatchedRoot` 默认拒绝 / 显式放行 / 台账损坏 fail-closed（`mode: null`），以及 `{ id: 'agent-team', disabled: true }` 服务完全缺席场景。
 
 ## 运行
 
@@ -17,7 +20,10 @@ M3 对应 [M1 §6.1](../docs/M1-具名角色与席位契约.md) 的权限验证�
 node --test m3/guard-core.test.mjs
 node m3/smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js
 node m3/smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-guard-smoke.json
+node m3/no-team-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-no-team-smoke.json
 ```
+
+`no-team-smoke.mjs` 在 Windows、Node `24.21.0`、`@deepseek-ai/dsh@0.3.0-rc.3` 实测通过五组场景：A（`mode: 'team'` 下 Team 未开启，Lead 写与 shell 均拒 `FSFT_TEAM_DISABLED`）、B（中途 `setEnabled(root, false)` 后 writer 与 Lead 均拒 `FSFT_TEAM_DISABLED`）、C（`mode: 'single'` 无 Team 下写域内放行、越界拒 `FSFT_WRITE_OUT_OF_SCOPE`、shell 拒 `FSFT_SHELL_NOT_AUTHORIZED`、`preset-tools` 兼容及只读子代理拒 `FSFT_READ_ONLY`）、D（`unmatchedRoot` 默认拒 `FSFT_TEAM_MISMATCH`、显式 `passthrough` 放行并审计、台账损坏仍拒 `FSFT_POLICY_UNAVAILABLE` 且 `mode: null`）、E（`{ id: 'agent-team', disabled: true }` 服务完全缺席且无 `team_task_*` 工具时，`team` 模式拒 `FSFT_TEAM_DISABLED`、`single` 模式按写域受控放行/拒绝）。完整原始记录见 [evidence/rc3-no-team-smoke.json](evidence/rc3-no-team-smoke.json)。
 
 第三条命令把完整原始记录写入证据文件。省略第二个参数时只输出到 stdout。证据包含运行时名称与 Session ID 绑定、任命和撤销控制、模型侧错误原文、守卫逐项审计、宿主 `tool/result` 错误码、允许操作的回执、最终文件内容和任务板。
 
@@ -85,7 +91,8 @@ node m3/preset-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-
 | `FSFT_APPOINTMENT_REVOKED` / `FSFT_APPOINTMENT_ENDED` | 任命已撤销或结束 |
 | `FSFT_OLD_INSTANCE` | 旧实例已撤销，且同一席位与任务出现活动继任者 |
 | `FSFT_READ_ONLY` | 只读角色尝试文件写入、shell 或任务状态修改 |
-| `FSFT_TASK_UNAVAILABLE` / `FSFT_TASK_NOT_ACTIVE` | 任命未关联任务，或任务并非由该实例拥有的 `in_progress` 任务 |
+| `FSFT_TEAM_DISABLED` | `mode: 'team'`（默认）下未启用 Agent Team 或状态未知（含 Lead），或在 `mode: 'single'` 下调用 `team_task_update` |
+| `FSFT_TASK_UNAVAILABLE` / `FSFT_TASK_NOT_ACTIVE` | 任命未关联任务、任务板读取异常，或任务并非由该实例拥有的 `in_progress` 任务 |
 | `FSFT_WRITE_OUT_OF_SCOPE` / `FSFT_SCOPE_CONFLICT` | 目标不在任务写域，或目标同时被多个活动任命覆盖 |
 | `FSFT_PATH_OUTSIDE_WORKSPACE` / `FSFT_INVALID_PATH` | 路径穿越、工作区外绝对路径、保留名或非法相对路径 |
 | `FSFT_SHELL_NOT_AUTHORIZED` | 可写任命未显式设置 `shell: true` 就调用 shell |
@@ -99,8 +106,9 @@ node m3/preset-smoke.mjs C:/path/to/@deepseek-ai/dsh/lib/bin.js m3/evidence/rc3-
 ## 边界与 NOT RUN
 
 - 基础烟测用临时任命清单。单容器 MVP 已在隔离工作区接通持久派单台账及 SDK 恢复。生产管理入口为 `NOT RUN`。
-- 活动任命设置 `shell: true` 后，当前守卫只放行进程，命令内部路径仍由 DSH 沙箱保护工作区，无法按任务逐文件约束。受信 shell 的逐路径约束为 `NOT RUN`，实测任命全部保持 `shell: false`。
-- M3 任务守卫的受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update`。只读 preset 的 MCP 裁剪已有上述回环实测。生产 MCP、浏览器、网络、workflow 及其他插件的专项集成仍为 `NOT RUN`。
+- 活动任命设置 `shell: true` 后（含 `mode: 'single'`），当前守卫只放行进程，命令内部路径仍由 DSH 沙箱保护工作区，无法按任务逐文件约束——即 `shell: true` 等同放开逐文件 `writeScopes`。受信 shell 的逐路径约束为 `NOT RUN`，实测任命全部保持 `shell: false`。
+- `mode: 'single'` 下审计里的 `teamEnabled` 仅作观测记录，不参与门禁判定；`dispatch-ledger.mjs` 尚未支持 `single` 建账与撤销。
+- M3 任务守卫的受管写入面为 RC3 内置 `write`、`edit`、`apply_patch`、`pwsh`、`bash`、`str_replace_editor` 与 `team_task_update`。只读 preset 的 MCP 裁剪已有上述回环实测。SDK profile 中不在受管清单里的工具（如 `plugin_manager`、`cordis_inspect`、`workflow`、`web_fetch` 等）需靠 preset 白名单隔离，其旁路风险须单独立项核查；生产 MCP、浏览器、网络、workflow 及其他插件的专项集成仍为 `NOT RUN`。
 - SDK 实测覆盖 `reviewer-lead`、`writer-frontier/analyst` 和 `writer-frontier/reviewer`。FPGA 和后端的嵌套席位由策略单测覆盖。
 - 实测环境为 Windows、Node `24.24.0`、DSH `0.3.0-rc.3`。Linux、macOS 与 Windows junction 或符号链接竞态为 `NOT RUN`。
 - 模拟模型按脚本选择工具。真实模型行为和生产审计持久化为 `NOT RUN`。

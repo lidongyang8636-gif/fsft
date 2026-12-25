@@ -137,7 +137,39 @@ function scopeOwners(policy, tasks, targetKey) {
   return owners;
 }
 
-function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, instanceId, tool, args, tasks }) {
+function appointmentScopes(appointment) {
+  if (!isObject(appointment) || !Array.isArray(appointment.writeScopes)) return undefined;
+  const scopes = new Set();
+  for (const raw of appointment.writeScopes) {
+    const key = normalizeScopeKey(raw);
+    if (key === undefined) return undefined;
+    scopes.add(key);
+  }
+  return scopes;
+}
+
+function singleScopeOwners(policy, targetKey, registry) {
+  const owners = [];
+  for (const appointment of policy.appointments) {
+    if (appointment.status !== 'active') continue;
+    const seatRole = registry?.seats?.[appointment.seat];
+    const role = registry?.roles?.[seatRole];
+    if (typeof seatRole !== 'string' || !Array.isArray(role?.writes)) {
+      return { error: true, owners: [] };
+    }
+    if (role.writes.length === 0) continue;
+    const scopes = appointmentScopes(appointment);
+    if (scopes === undefined) {
+      return { error: true, owners: [] };
+    }
+    if (scopes.has(targetKey)) owners.push(appointment.runtimeName);
+  }
+  return { error: false, owners };
+}
+
+function evaluate({
+  registry, workspaceRoot, policy, teamRoot, runtimeName, instanceId, tool, args, tasks, teamEnabled, tasksError,
+}) {
   const actor = { instanceId, runtimeName };
   const allow = (extra = {}) => ({ managed: true, allow: true, actor, ...extra });
   const deny = (code, detail, extra = {}) => ({
@@ -152,11 +184,28 @@ function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, inst
   if (!isObject(policy) || policy.version !== 1 || !Array.isArray(policy.appointments)) {
     return deny('FSFT_POLICY_INVALID', '任命台账格式无效');
   }
-  const bound = policy.teamRoot !== undefined || policy.dispatches !== undefined;
-  if (bound && (typeof policy.teamRoot !== 'string' || !Array.isArray(policy.dispatches))) {
-    return deny('FSFT_POLICY_INVALID', '派单台账格式无效');
+  const mode = policy.mode === undefined ? 'team' : policy.mode;
+  if (mode !== 'team' && mode !== 'single') {
+    return deny('FSFT_POLICY_INVALID', '台账模式无效：仅支持 team 或 single');
   }
-  if (bound && teamRoot !== policy.teamRoot) return deny('FSFT_TEAM_MISMATCH', '调用者不属于该 Team');
+  let bound = false;
+  if (mode === 'team') {
+    bound = policy.teamRoot !== undefined || policy.dispatches !== undefined;
+    if (bound && (typeof policy.teamRoot !== 'string' || policy.teamRoot.length === 0 || !Array.isArray(policy.dispatches))) {
+      return deny('FSFT_POLICY_INVALID', '派单台账格式无效');
+    }
+    if (bound && teamRoot !== policy.teamRoot) return deny('FSFT_TEAM_MISMATCH', '调用者不属于该 Team');
+  } else {
+    if (policy.dispatches !== undefined) {
+      return deny('FSFT_POLICY_INVALID', '单会话模式不接受派单台账 dispatches');
+    }
+    if (typeof policy.teamRoot !== 'string' || policy.teamRoot.length === 0) {
+      return deny('FSFT_POLICY_INVALID', '单会话台账缺少有效的 teamRoot');
+    }
+    if (teamRoot !== policy.teamRoot) {
+      return deny('FSFT_TEAM_MISMATCH', '调用者不属于该会话台账');
+    }
+  }
   if (typeof instanceId !== 'string' || instanceId.length === 0
     || typeof runtimeName !== 'string' || runtimeName.length === 0) {
     return deny('FSFT_IDENTITY_UNAVAILABLE', '无法确认调用实例或运行时名称');
@@ -197,9 +246,22 @@ function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, inst
     seat: appointment.seat,
     role: seatRole,
     taskId: appointment.taskId ?? null,
+    mode,
   };
 
+  if (mode === 'team') {
+    if (teamEnabled !== true) {
+      return deny('FSFT_TEAM_DISABLED', '当前会话未启用 Agent Team，禁止执行受管操作', base);
+    }
+    if (typeof tasksError === 'string' && tasksError.length > 0) {
+      return deny('FSFT_TASK_UNAVAILABLE', '无法读取 Team 任务板：' + tasksError, base);
+    }
+  }
+
   if (tool === 'team_task_update') {
+    if (mode === 'single') {
+      return deny('FSFT_TEAM_DISABLED', '单会话模式未启用 Agent Team，禁止修改 Team 任务板', base);
+    }
     if (roleWrites.length === 0) {
       return deny('FSFT_READ_ONLY', appointment.seat + ' 为只读席位，不能修改任务状态', base);
     }
@@ -249,6 +311,28 @@ function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, inst
     const targetKeys = [...new Set(normalized.map(item => item.key))];
     base.targets = normalized.map(item => item.display);
 
+    if (mode === 'single') {
+      const scopes = appointmentScopes(appointment);
+      if (scopes === undefined) {
+        return deny('FSFT_POLICY_INVALID', '单会话任命缺少有效的 writeScopes', base);
+      }
+      for (const key of targetKeys) {
+        if (!scopes.has(key)) {
+          return deny('FSFT_WRITE_OUT_OF_SCOPE', key + ' 不在本任命的写域内', base);
+        }
+      }
+      for (const key of targetKeys) {
+        const result = singleScopeOwners(policy, key, registry);
+        if (result.error) {
+          return deny('FSFT_POLICY_INVALID', '活动任命的 writeScopes 格式无效', base);
+        }
+        if (result.owners.length > 1) {
+          return deny('FSFT_SCOPE_CONFLICT', key + ' 同时被活动任命覆盖：' + result.owners.join(' / '), base);
+        }
+      }
+      return allow(base);
+    }
+
     if (seatRole === 'lead') return allow(base);
 
     const task = getTask(tasks, appointment.taskId);
@@ -283,7 +367,7 @@ function evaluate({ registry, workspaceRoot, policy, teamRoot, runtimeName, inst
 
   if (SHELL_TOOLS.has(tool)) {
     if (roleWrites.length === 0) return deny('FSFT_READ_ONLY', appointment.seat + ' 为只读席位，不能执行命令', base);
-    if (seatRole === 'lead') return allow(base);
+    if (mode === 'team' && seatRole === 'lead') return allow(base);
     if (appointment.shell !== true) {
       return deny('FSFT_SHELL_NOT_AUTHORIZED', '本任命未授权命令执行，文件写域无法约束 shell 路径', base);
     }
